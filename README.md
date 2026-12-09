@@ -1,5 +1,7 @@
 # Deltalake2DB
 
+> **⚠️ Deprecated:** this package is deprecated and no longer maintained. It will not receive further updates.
+
 This is a simple project that uses Metadata from the Delta Table to provide methods to read Delta Lake Tables
 to either Polars or DuckDB with better Protocol Support as the `deltalake` package (most importantly: column mapping).
 

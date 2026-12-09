@@ -1,3 +1,5 @@
+import warnings
+
 from .duckdb import get_sql_for_delta
 from .duckdb import get_sql_for_delta_expr
 from .duckdb import create_view_for_delta as duckdb_create_view_for_delta
@@ -14,6 +16,12 @@ from .delta_meta_retrieval import (
     MetaState as DeltaTableMeta,
     PolarsEngine as PolarsMetaEngine,
     DuckDBEngine as DuckDBMetaEngine,
+)
+
+warnings.warn(
+    "deltalake2db is deprecated and no longer maintained. It will not receive further updates.",
+    DeprecationWarning,
+    stacklevel=2,
 )
 
 __all__ = [
