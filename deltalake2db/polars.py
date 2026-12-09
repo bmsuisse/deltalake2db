@@ -69,6 +69,19 @@ class PolarsSettings:
         self.use_pyarrow = use_pyarrow
 
 
+def _strip_file_scheme(path: str) -> str:
+    # newer delta-rs versions return `file://` URIs as table_uri, which pyarrow's local filesystem rejects
+    if path.startswith("file://"):
+        from urllib.parse import unquote, urlparse
+
+        parsed = urlparse(path)
+        local = unquote(parsed.netloc + parsed.path)
+        if len(local) > 2 and local[0] == "/" and local[2] == ":":  # windows drive
+            local = local[1:]
+        return local
+    return path
+
+
 def _get_expr(
     base_expr: "Union[pl.Expr,None]",
     dtype: "DataType",
@@ -445,7 +458,7 @@ def scan_delta_union(
         fullpath = os.path.join(path_for_delta, ac["path"]).replace("\\", "/")
         if settings.use_pyarrow:
             ds = pl.read_parquet(
-                fullpath,
+                _strip_file_scheme(fullpath),
                 storage_options=(
                     dict(storage_options_for_fsspec)
                     if storage_options_for_fsspec

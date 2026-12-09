@@ -11,7 +11,7 @@ def test_last_write_time():
         dt = deltalake.DeltaTable(f"tests/data/{tbl}")
 
         t2 = datetime.fromtimestamp(
-            dt.history(1)[-1]["timestamp"] / 1000.0,
+            list(dt.history(1))[-1]["timestamp"] / 1000.0,
             tz=timezone.utc,
         )
         assert meta.last_write_time == t2
