@@ -249,11 +249,8 @@ class PyArrowEngine(MetadataEngine):
 
         assert storage_options is None, "for now, storage_options must be None"
 
-        result = []
         with self.fs.open_input_stream(path) as f:
-            for line in f.readlines():
-                result.append(json.loads(line))
-        return result
+            return [json.loads(line) for line in f.readlines()]
 
     def read_parquet(
         self, path: str, storage_options: Optional[Mapping[str, Any]] = None
