@@ -108,15 +108,15 @@ def to_new_filter_type(conditions: Union[FilterTypeOld, FilterType]) -> FilterTy
 def _can_filter(
     action: dict,
     conditions: FilterType,
-    typeMap: "Mapping[str, PrimitiveType]",
+    type_map: "Mapping[str, PrimitiveType]",
     logical2physical: "Mapping[str, str]",
 ) -> bool:
     # see https://github.com/delta-io/delta/blob/master/PROTOCOL.md#per-file-statistics
     try:
-        typeMap = typeMap or {}
+        type_map = type_map or {}
         for logical_name, operator, value in conditions:
             physical_name = logical2physical.get(logical_name, logical_name)
-            part_type = typeMap.get(logical_name, "string")
+            part_type = type_map.get(logical_name, "string")
             part_vls = _to_dict(action.get("partitionValues", {}))
             if physical_name in part_vls:
                 part_vl = part_vls.get(physical_name, None)

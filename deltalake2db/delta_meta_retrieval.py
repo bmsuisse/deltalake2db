@@ -117,7 +117,7 @@ class MetaState:
         from deltalake2db.filter_by_meta import _can_filter
 
         all_fields = self.schema["fields"] if self.schema else []
-        physicalTypeMap: dict[str, PrimitiveType] = {
+        physical_type_map: dict[str, PrimitiveType] = {
             f.get("metadata", {}).get(
                 "delta.columnMapping.physicalName", f["name"]
             ): cast(PrimitiveType, f["type"])
@@ -132,7 +132,7 @@ class MetaState:
         total_count = 0
         for ac in self.add_actions.values():
             if conditions is not None and _can_filter(
-                ac, conditions, physicalTypeMap, logical2physical
+                ac, conditions, physical_type_map, logical2physical
             ):
                 continue
             yield ac

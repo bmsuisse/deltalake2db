@@ -36,11 +36,39 @@ quote-style = "double"
 line-ending = "auto"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "C4", "SIM", "PERF", "FURB", "ASYNC", "RUF", "PTH", "TID", "RET", "PIE", "A", "LOG", "DTZ", "FLY", "PLE", "PLW"]
+select = [
+    # baseline of init-app-stack, minus ANN (see issue) and FAST (no FastAPI)
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "C4",
+    "SIM",
+    "PERF",
+    "FURB",
+    "ASYNC",
+    "RUF",
+    "PTH",
+    "TID",
+    "RET",
+    "PIE",
+    "A",
+    "LOG",
+    "DTZ",
+    "FLY",
+    "PLE",
+    "PLW",
+    "T20",
+    "N",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # paths may be remote URLs (az://, abfss://): pathlib would mangle them
 "deltalake2db/polars.py" = ["PTH118"]
+# debug output in tests and the Azurite test helper
+"tests/**" = ["T20"]
+"test_server/**" = ["T20"]
 # `type` is a public keyword argument
 "deltalake2db/duckdb.py" = ["A001", "A002"]
 
