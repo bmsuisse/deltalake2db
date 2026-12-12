@@ -1,4 +1,5 @@
 from collections import OrderedDict
+
 import duckdb
 import polars as pl
 import pytest
@@ -50,12 +51,8 @@ def test_chain():
 def test_col_mapping(storage_options, use_fsspec: bool, use_delta_ext: bool):
     from deltalake2db import duckdb_create_view_for_delta
 
-    if (
-        use_delta_ext
-    ):  # see https://github.com/duckdb/duckdb-delta/issues/50#issuecomment-2730119786
-        select = ["Super Name", "Company Very Short", "age", "new_name"]
-    else:
-        select = None
+    # see https://github.com/duckdb/duckdb-delta/issues/50#issuecomment-2730119786
+    select = ["Super Name", "Company Very Short", "age", "new_name"] if use_delta_ext else None
     with duckdb.connect() as con:
         duckdb_create_view_for_delta(
             con,
@@ -131,10 +128,6 @@ def test_empty_struct(storage_options):
 
         df = con.execute("select * from delta_table").fetch_arrow_table()
         print(df)
-        mc = (
-            df.filter(pc.field("new_name") == "Hans Heiri")
-            .select(["main_coord"])
-            .to_pylist()
-        )
+        mc = df.filter(pc.field("new_name") == "Hans Heiri").select(["main_coord"]).to_pylist()
         assert len(mc) == 1
         assert mc[0]["main_coord"] is None

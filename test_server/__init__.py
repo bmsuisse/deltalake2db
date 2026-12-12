@@ -1,10 +1,12 @@
+import os
+from contextlib import suppress
 from pathlib import Path
-import docker
-from docker.models.containers import Container
 from time import sleep
 from typing import Optional, cast
+
+import docker
 import docker.errors
-import os
+from docker.models.containers import Container
 
 
 def get_test_blobstorage():
@@ -30,17 +32,11 @@ def upload_to_azurite():
         fakeroot = Path("tests/data/faker2")
         for root, _, fls in os.walk(fakeroot):
             for fl in fls:
-                try:
-                    rel = str(Path(root).relative_to(fakeroot))
-                    with open(os.path.join(root, fl), "rb") as f:
-                        target_path = (
-                            f"td/delta/fake/{rel}/{fl}"
-                            if rel != "."
-                            else f"td/delta/fake/{fl}"
-                        )
-                        cc.upload_blob(target_path, f)
-                except ResourceExistsError:
-                    pass  # already uploaded
+                rel = str(Path(root).relative_to(fakeroot))
+                target_path = f"td/delta/fake/{rel}/{fl}" if rel != "." else f"td/delta/fake/{fl}"
+                data = (Path(root) / fl).read_bytes()
+                with suppress(ResourceExistsError):  # already uploaded
+                    cc.upload_blob(target_path, data)
 
 
 def start_azurite() -> Container:
@@ -51,8 +47,7 @@ def start_azurite() -> Container:
         if m.status == "running":
             upload_to_azurite()
             return m
-        else:
-            azurite_server = m
+        azurite_server = m
     except docker.errors.NotFound:
         pass
 

@@ -1,5 +1,6 @@
-from typing import Mapping, Optional, TYPE_CHECKING, Callable, Union, Any
+from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable, Optional, Union
 
 if TYPE_CHECKING:
     from azure.core.credentials import TokenCredential
@@ -8,36 +9,33 @@ AZURE_EMULATOR_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=de
 STORAGE_SCOPE = "https://storage.azure.com/.default"
 
 
-def _get_credential_from_chain(
-    chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"
-):
+def _get_credential_from_chain(chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"):
     from azure.identity import (
+        AzureCliCredential,
         ChainedTokenCredential,
         DefaultAzureCredential,
-        ManagedIdentityCredential,
-        AzureCliCredential,
         EnvironmentCredential,
+        ManagedIdentityCredential,
     )
 
     get_credential = get_credential or (lambda x: None)
 
     creds = chain.split(";")
-    map = {
+    credential_types = {
         "cli": AzureCliCredential,
         "env": EnvironmentCredential,
         "managed_identity": ManagedIdentityCredential,
         "default": DefaultAzureCredential,
     }
-    creds = [get_credential(c) or map[c]() for c in creds]
-    cred = ChainedTokenCredential(*creds) if len(creds) > 1 else creds[0]
-    return cred
+    creds = [get_credential(c) or credential_types[c]() for c in creds]
+    return ChainedTokenCredential(*creds) if len(creds) > 1 else creds[0]
 
 
 def get_storage_options_fsspec(storage_options: Mapping[str, Any]):
     use_emulator = storage_options.get("use_emulator", "0") in ["1", "True", "true"]
     if "connection_string" not in storage_options and use_emulator:
         return {"connection_string": AZURE_EMULATOR_CONNECTION_STRING}
-    elif (
+    if (
         "account_key" not in storage_options
         and "anon" not in storage_options
         and "sas_token" not in storage_options
@@ -89,17 +87,13 @@ def get_storage_options_object_store(
     if storage_options is None:
         return path, None
     new_path = path
-    if isinstance(new_path, str) and (
-        ".blob.core.windows.net" in new_path or ".dfs.core.windows.net" in new_path
-    ):
+    if isinstance(new_path, str) and (".blob.core.windows.net" in new_path or ".dfs.core.windows.net" in new_path):
         from urllib.parse import urlparse
 
         up = urlparse(new_path)
         account_name_from_url = up.netloc.split(".")[0]
 
-        new_path = new_path.replace(
-            up.scheme + "://" + up.netloc, up.scheme + "://"
-        ).replace(":///", "://")
+        new_path = new_path.replace(up.scheme + "://" + up.netloc, up.scheme + "://").replace(":///", "://")
     else:
         account_name_from_url = None
     chain = storage_options.get("chain", None)
@@ -113,7 +107,7 @@ def get_storage_options_object_store(
 
     def _get_cred(chain: str):
         if get_credential is None:
-            return None
+            return
 
     if chain is not None:
         new_opts = dict(storage_options)
@@ -121,11 +115,9 @@ def get_storage_options_object_store(
         cred = _get_credential_from_chain(chain, get_credential)
         new_opts["token"] = cred.get_token(STORAGE_SCOPE).token
         if account_name_from_url:
-            new_opts["account_name"] = new_opts.get(
-                "account_name", account_name_from_url
-            )
+            new_opts["account_name"] = new_opts.get("account_name", account_name_from_url)
         return new_path, new_opts
-    elif "anon" in storage_options and str(storage_options["anon"]).lower() in [
+    if "anon" in storage_options and str(storage_options["anon"]).lower() in [
         "1",
         "true",
     ]:

@@ -1,5 +1,6 @@
-from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
 from datetime import date, datetime, timezone
+
+from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
 
 def test_last_write_time():
@@ -19,7 +20,7 @@ def test_last_write_time():
 
 
 def test_stat_pushdown():
-    from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
+    from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
     path = "tests/data/data-skipping-basic-stats-all-types-columnmapping-name"
     m = get_meta(PolarsEngine(), path)
@@ -29,47 +30,17 @@ def test_stat_pushdown():
 
 
 def test_filtering():
-    from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
+    from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
     dt = "tests/data/data-reader-partition-values"
     m = get_meta(PolarsEngine(), dt)
     assert len(list(m.get_add_actions_filtered())) == 3
-    assert (
-        len(
-            list(
-                m.get_add_actions_filtered(
-                    [("as_date", "=", date.fromisoformat("2021-09-08"))]
-                )
-            )
-        )
-        == 2
-    )
-    assert (
-        len(
-            list(
-                m.get_add_actions_filtered(
-                    [("as_date", "<>", date.fromisoformat("2021-09-08"))]
-                )
-            )
-        )
-        == 1
-    )
-    assert (
-        len(
-            list(
-                m.get_add_actions_filtered(
-                    [("as_date", "=", date.fromisoformat("2025-09-08"))]
-                )
-            )
-        )
-        == 0
-    )
+    assert len(list(m.get_add_actions_filtered([("as_date", "=", date.fromisoformat("2021-09-08"))]))) == 2
+    assert len(list(m.get_add_actions_filtered([("as_date", "<>", date.fromisoformat("2021-09-08"))]))) == 1
+    assert len(list(m.get_add_actions_filtered([("as_date", "=", date.fromisoformat("2025-09-08"))]))) == 0
 
     assert len(list(m.get_add_actions_filtered([("as_string", "=", None)]))) == 1
-    assert (
-        len(list(m.get_add_actions_filtered([("as_string", "in", [None, "0asdf2"])])))
-        == 1
-    )
+    assert len(list(m.get_add_actions_filtered([("as_string", "in", [None, "0asdf2"])]))) == 1
     assert len(list(m.get_add_actions_filtered([("as_string", "=", "0asfd")]))) == 0
     assert len(list(m.get_add_actions_filtered([("as_string", "<>", "0asfd")]))) == 3
     assert len(list(m.get_add_actions_filtered([("as_string", "<>", None)]))) == 2
@@ -80,7 +51,7 @@ def test_filtering():
 
 
 def test_limit_pushdown():
-    from deltalake2db import get_deltalake_meta, PolarsMetaEngine
+    from deltalake2db import PolarsMetaEngine, get_deltalake_meta
 
     dt = "tests/data/data-skipping-basic-stats-all-types-columnmapping-name"
     m = get_deltalake_meta(PolarsMetaEngine(), dt)

@@ -1,10 +1,11 @@
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Any, TypeVar, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Optional, TypeVar, Union
+
 import sqlglot.expressions as ex
-from typing import Union
 
 if TYPE_CHECKING:
-    from deltalake2db.filter_by_meta import FilterType, Operator
+    from deltalake2db.filter_by_meta import Operator
 
 
 def read_parquet(
@@ -13,12 +14,7 @@ def read_parquet(
     if isinstance(path, list):
         return ex.func(
             "read_parquet",
-            ex.array(
-                *[
-                    ex.Literal.string(str(p)) if isinstance(p, (str, Path)) else p
-                    for p in path
-                ]
-            ),
+            ex.array(*[ex.Literal.string(str(p)) if isinstance(p, (str, Path)) else p for p in path]),
             ex.EQ(
                 this=ex.Column(this=ex.Identifier(this="union_by_name", quoted=False)),
                 expression=ex.Boolean(this=True),
@@ -33,14 +29,11 @@ def read_parquet(
 def union(selects: Sequence[ex.Expression], *, distinct: bool) -> ex.Expression:
     if len(selects) == 0:
         raise ValueError("No selects to union")
-    elif len(selects) == 1:
+    if len(selects) == 1:
         return selects[0]
-    elif len(selects) == 2:
+    if len(selects) == 2:
         return ex.union(selects[0], selects[1], distinct=distinct)
-    else:
-        return ex.union(
-            selects[0], union(selects[1:], distinct=distinct), distinct=distinct
-        )
+    return ex.union(selects[0], union(selects[1:], distinct=distinct), distinct=distinct)
 
 
 def get_filter_expr(
@@ -78,10 +71,7 @@ def get_filter_expr(
                 expr = ~ex.column(k, quoted=True).isin(*[ex.convert(i) for i in v])
             else:
                 raise ValueError(f"Unsupported operator: {operator}")
-        if result_expr is None:
-            result_expr = expr
-        else:
-            result_expr = ex.and_(result_expr, expr)
+        result_expr = expr if result_expr is None else ex.and_(result_expr, expr)
     return result_expr
 
 
@@ -97,10 +87,7 @@ def merge_ctes(select: T, other_select: ex.Select) -> T:
 
 def struct(items: dict[str, ex.Expression]) -> ex.Struct:
     return ex.Struct(
-        expressions=[
-            ex.PropertyEQ(this=ex.Identifier(this=k, quoted=True), expression=v)
-            for k, v in items.items()
-        ]
+        expressions=[ex.PropertyEQ(this=ex.Identifier(this=k, quoted=True), expression=v) for k, v in items.items()]
     )
 
 

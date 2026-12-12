@@ -1,5 +1,5 @@
 from collections import OrderedDict
-from deltalake import DeltaTable
+
 import polars as pl
 import pytest
 
@@ -79,9 +79,7 @@ def test_col_mapping(storage_options, use_pyarrow):
 def test_empty_struct(storage_options):
     from deltalake2db import polars_scan_delta
 
-    df = polars_scan_delta(
-        "az://testlakedb/td/delta/fake", storage_options=storage_options
-    )
+    df = polars_scan_delta("az://testlakedb/td/delta/fake", storage_options=storage_options)
 
     df = df.collect()
 

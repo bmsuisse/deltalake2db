@@ -11,8 +11,9 @@ def storage_options():
 
 @pytest.fixture(scope="session", autouse=True)
 def spawn_azurite():
-    import test_server
     import os
+
+    import test_server
 
     if os.getenv("NO_AZURITE_DOCKER", "0") == "1":
         test_server.upload_to_azurite()
@@ -20,7 +21,5 @@ def spawn_azurite():
     else:
         azurite = test_server.start_azurite()
         yield azurite
-        if (
-            os.getenv("KEEP_AZURITE_DOCKER", "0") == "0"
-        ):  # can be handy during development
+        if os.getenv("KEEP_AZURITE_DOCKER", "0") == "0":  # can be handy during development
             azurite.stop()

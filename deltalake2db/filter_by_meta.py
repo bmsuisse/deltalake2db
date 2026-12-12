@@ -1,7 +1,8 @@
-import logging
 import json
+import logging
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
-from typing import Mapping, Optional, Any, Sequence, Union, Literal, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal, Optional, Union
 
 if TYPE_CHECKING:
     from deltalake2db.delta_meta_retrieval import PrimitiveType
@@ -10,58 +11,58 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _partition_value_to_python(value: str, type: "PrimitiveType"):
+def _partition_value_to_python(value: str, part_type: "PrimitiveType"):
     if value is None:
         return None
-    if type == "string":
+    if part_type == "string":
         return value
-    if type in ["integer", "byte", "short"]:
+    if part_type in ["integer", "byte", "short"]:
         return int(value)
-    if type == "long":
+    if part_type == "long":
         return int(value)
-    if type == "float":
+    if part_type == "float":
         return float(value)
-    if type == "double":
+    if part_type == "double":
         return float(value)
-    if type == "boolean":
+    if part_type == "boolean":
         return value.lower() in ("true", "1", "t", "y", "yes")
-    if type == "date":
+    if part_type == "date":
         return date.fromisoformat(value)
-    if type in ("timestamp", "timestamp_ntz"):
+    if part_type in ("timestamp", "timestamp_ntz"):
         return datetime.fromisoformat(value)
-    if type == "binary":
+    if part_type == "binary":
         return bytes.fromhex(value)
-    if type == "decimal":
+    if part_type == "decimal":
         from decimal import Decimal
 
         return Decimal(value)
-    if type.startswith("decimal(") and type.endswith(")"):
+    if part_type.startswith("decimal(") and part_type.endswith(")"):
         from decimal import Decimal
 
         return Decimal(value)
-    raise ValueError(f"Unknown partition type: {type}")
+    raise ValueError(f"Unknown partition type: {part_type}")
 
 
-def _serialize_partition_value(value, type: "PrimitiveType"):
+def _serialize_partition_value(value, part_type: "PrimitiveType"):
     if isinstance(value, (list, tuple, set)):
-        return [_serialize_partition_value(v, type) for v in value]
+        return [_serialize_partition_value(v, part_type) for v in value]
     # implements https://github.com/delta-io/delta/blob/master/PROTOCOL.md#partition-value-serialization
     if value is None:
         return None
-    if type == "string":
+    if part_type == "string":
         return value
-    if type in ["integer", "byte", "short", "long"]:
+    if part_type in ["integer", "byte", "short", "long"]:
         return str(value)
-    if type == "date":
+    if part_type == "date":
         return value.isoformat() if isinstance(value, date) else str(value)
-    if type in ("timestamp", "timestamp_ntz"):
+    if part_type in ("timestamp", "timestamp_ntz"):
         # {year}-{month}-{day} {hour}:{minute}:{second} or {year}-{month}-{day} {hour}:{minute}:{second}.{microsecond}
         if isinstance(value, datetime):
             return value.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
         return str(value)
-    if type == "boolean":
+    if part_type == "boolean":
         return "true" if value else "false"
-    if type == "binary":
+    if part_type == "binary":
         # code as "\u0001\u0002\u0003"
         if isinstance(value, bytes):
             return value.decode("utf-8", errors="ignore")
@@ -78,9 +79,7 @@ def _to_dict(pv):
 Operator = Literal["<", "=", ">", ">=", "<=", "<>", "in", "not in"]
 
 
-def _can_value_filter(
-    value, num_records, null_count, min_vl, max_vl
-) -> Optional[Literal[True]]:
+def _can_value_filter(value, num_records, null_count, min_vl, max_vl) -> Optional[Literal[True]]:
     if value is not None and (num_records is not None and num_records == null_count):
         return True
     if null_count == 0 and value is None:
@@ -107,15 +106,15 @@ def to_new_filter_type(conditions: Union[FilterTypeOld, FilterType]) -> FilterTy
 def _can_filter(
     action: dict,
     conditions: FilterType,
-    typeMap: "Mapping[str, PrimitiveType]",
+    type_map: "Mapping[str, PrimitiveType]",
     logical2physical: "Mapping[str, str]",
 ) -> bool:
     # see https://github.com/delta-io/delta/blob/master/PROTOCOL.md#per-file-statistics
     try:
-        typeMap = typeMap or {}
+        type_map = type_map or {}
         for logical_name, operator, value in conditions:
             physical_name = logical2physical.get(logical_name, logical_name)
-            part_type = typeMap.get(logical_name, "string")
+            part_type = type_map.get(logical_name, "string")
             part_vls = _to_dict(action.get("partitionValues", {}))
             if physical_name in part_vls:
                 part_vl = part_vls.get(physical_name, None)
@@ -132,20 +131,14 @@ def _can_filter(
                         return True
                 elif operator in [">", ">=", "<", "<="] and part_vl is None:
                     return True
-                elif operator in [">", ">=", "<", "<="] and isinstance(
-                    value, (float, int)
-                ):
-                    if isinstance(value, float):
-                        part_vl = float(part_vl)  # type: ignore
-                    else:
-                        part_vl = int(part_vl)  # type: ignore
-                    if operator == ">" and part_vl <= value:
-                        return True
-                    elif operator == ">=" and part_vl < value:
-                        return True
-                    elif operator == "<" and part_vl >= value:
-                        return True
-                    elif operator == "<=" and part_vl > value:
+                elif operator in [">", ">=", "<", "<="] and isinstance(value, (float, int)):
+                    part_vl = float(part_vl) if isinstance(value, float) else int(part_vl)  # type: ignore
+                    if (
+                        (operator == ">" and part_vl <= value)
+                        or (operator == ">=" and part_vl < value)
+                        or (operator == "<" and part_vl >= value)
+                        or (operator == "<=" and part_vl > value)
+                    ):
                         return True
                 elif operator == "not in":
                     assert isinstance(value, (list, tuple, set, Sequence))
@@ -168,28 +161,21 @@ def _can_filter(
                 return True
             if operator == "in":
                 assert isinstance(value, (list, tuple, set))
-                if all(
-                    _can_value_filter(v, num_records, null_count, min_vl, max_vl)
-                    for v in value
-                ):
+                if all(_can_value_filter(v, num_records, null_count, min_vl, max_vl) for v in value):
                     return True
             elif operator == "=":
                 if _can_value_filter(value, num_records, null_count, min_vl, max_vl):
                     return True
-            elif operator == "<" and min_vl is not None and value <= min_vl:
-                return True
-            elif operator == "<=" and min_vl is not None and value < min_vl:
-                return True
-            elif operator == ">" and max_vl is not None and value >= max_vl:
-                return True
-            elif operator == ">=" and max_vl is not None and value > max_vl:
+            elif (
+                (operator == "<" and min_vl is not None and value <= min_vl)
+                or (operator == "<=" and min_vl is not None and value < min_vl)
+                or (operator == ">" and max_vl is not None and value >= max_vl)
+                or (operator == ">=" and max_vl is not None and value > max_vl)
+            ):
                 return True
             elif operator == "not in":
                 assert isinstance(value, (list, tuple, set))
-                if any(
-                    _can_value_filter(v, num_records, null_count, min_vl, max_vl)
-                    for v in value
-                ):
+                if any(_can_value_filter(v, num_records, null_count, min_vl, max_vl) for v in value):
                     return True
 
         return False

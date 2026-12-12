@@ -5,7 +5,7 @@ description = "DEPRECATED: no longer maintained. Read Delta Lake tables with Duc
 readme = "README.md"
 classifiers = ["Development Status :: 7 - Inactive"]
 authors = [{ name = "Adrian Ehrsam", email = "adrian.ehrsam@bmsuisse.ch" }]
-dependencies = ["polars>=1.12", "sqlglot >=22.2.1"]
+dependencies = ["polars >=1.12", "sqlglot >=22.2.1"]
 
 requires-python = "~=3.9"
 
@@ -24,6 +24,57 @@ venvPath = "."
 pythonVersion = "3.9"
 typeCheckingMode = "basic"
 
+[tool.ruff]
+line-length = 120
+indent-width = 4
+target-version = "py39"
+extend-exclude = ["*.md", ".worktrees", ".claude"]
+
+[tool.ruff.format]
+indent-style = "space"
+quote-style = "double"
+line-ending = "auto"
+
+[tool.ruff.lint]
+select = [
+    # baseline of init-app-stack, minus ANN (see issue) and FAST (no FastAPI)
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "C4",
+    "SIM",
+    "PERF",
+    "FURB",
+    "ASYNC",
+    "RUF",
+    "PTH",
+    "TID",
+    "RET",
+    "PIE",
+    "A",
+    "LOG",
+    "DTZ",
+    "FLY",
+    "PLE",
+    "PLW",
+    "T20",
+    "N",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# paths may be remote URLs (az://, abfss://): pathlib would mangle them
+"deltalake2db/polars.py" = ["PTH118"]
+# debug output in tests and the Azurite test helper
+"tests/**" = ["T20"]
+"test_server/**" = ["T20"]
+# `type` is a public keyword argument
+"deltalake2db/duckdb.py" = ["A001", "A002"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
 [tool.uv]
 native-tls = true
 keyring-provider = "subprocess"
@@ -36,21 +87,22 @@ publish-url = "https://pkgs.dev.azure.com/bmeurope/_packaging/BMS/pypi/upload/"
 
 [dependency-groups]
 dev = [
-    "pyright >=1.1.352,<2",
-    "polars >=1.12.0,<2",
-    "duckdb >=1.0.0,<2",
-    "ruff >=0.4.3",
+    "pyright >=1.1.414,<2",
+    "polars >=1.36.1,<2",
+    "duckdb >=1.4.5,<2",
+    "ruff >=0.17.7",
     "adlfs >=2024.4.1,<2025",
-    "arro3-core>=0.5.1",
+    "arro3-core>=0.8.3",
+    "ty >=1.4.0",
 ]
 test = [
     "pytest-cov >=4.1.0,<5",
-    "pytest >=8.1.0,<9",
-    "polars >=1.12.0,<2",
-    "duckdb >=1.0.0,<2",
-    "docker >=7.0.0,<8",
-    "azure-storage-blob >=12.19.1,<13",
-    "python-dotenv >=1.0.1,<2",
+    "pytest >=8.4.2,<10",
+    "polars >=1.36.1,<2",
+    "duckdb >=1.4.5,<2",
+    "docker >=7.2.0,<8",
+    "azure-storage-blob >=12.30.3,<13",
+    "python-dotenv >=1.2.1,<2",
     "pandas >=1.4.2",
     "azure-identity >=1.16.0,<2",
     "pyarrow>=20.0.0",
