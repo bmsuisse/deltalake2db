@@ -1,11 +1,8 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     Any,
-    Callable,
-    Optional,
-    Union,
     cast,
     overload,
 )
@@ -41,8 +38,8 @@ from deltalake2db.delta_meta_retrieval import (
 
 class PolarsSettings:
     use_pyarrow = False
-    exclude_fields: Optional[list[str]] = None
-    fields: Optional[list[str]] = None
+    exclude_fields: list[str] | None = None
+    fields: list[str] | None = None
 
     timestamp_ntz_type: "pl.Datetime"
     timestamp_type: "pl.Datetime"
@@ -50,10 +47,10 @@ class PolarsSettings:
     def __init__(
         self,
         *,
-        timestamp_ntz_type: "Optional[pl.Datetime]" = None,
-        timestamp_type: "Optional[pl.Datetime]" = None,
-        exclude_fields: Optional[list[str]] = None,
-        fields: Optional[list[str]] = None,
+        timestamp_ntz_type: "pl.Datetime | None" = None,
+        timestamp_type: "pl.Datetime | None" = None,
+        exclude_fields: list[str] | None = None,
+        fields: list[str] | None = None,
         use_pyarrow=False,
     ):
         import polars as pl
@@ -79,10 +76,10 @@ def _strip_file_scheme(path: str) -> str:
 
 
 def _get_expr(
-    base_expr: "Union[pl.Expr,None]",
+    base_expr: "pl.Expr | None",
     dtype: "DataType",
-    meta: "Optional[Field]",
-    parquet_field: "Optional[Union[pl.DataType, DataTypeClass]]",
+    meta: "Field | None",
+    parquet_field: "pl.DataType | DataTypeClass | None",
     settings: "PolarsSettings",
 ) -> "pl.Expr":
     import polars as pl
@@ -100,7 +97,7 @@ def _get_expr(
         base_expr = pl.col(pn)
     if isinstance(dtype, dict) and dtype["type"] == "struct":
 
-        def _get_sub_type(name: str) -> "Union[pl.DataType, DataTypeClass, None]":
+        def _get_sub_type(name: str) -> "pl.DataType | DataTypeClass | None":
             if parquet_field is None:
                 return None
             assert isinstance(parquet_field, pl.Struct)
@@ -152,7 +149,7 @@ def _get_expr(
     return base_expr.alias(meta["name"]) if meta else base_expr
 
 
-def _get_type(dtype: "DataType", physical: bool, settings: "PolarsSettings") -> "Union[pl.DataType, type[pl.DataType]]":
+def _get_type(dtype: "DataType", physical: bool, settings: "PolarsSettings") -> "pl.DataType | type[pl.DataType]":
     import polars as pl
 
     if isinstance(dtype, dict) and dtype["type"] == "struct":
@@ -218,11 +215,11 @@ def _get_type(dtype: "DataType", physical: bool, settings: "PolarsSettings") -> 
 
 
 def get_polars_schema(
-    delta_table: "Union[Path, str, MetaState]",
+    delta_table: "Path | str | MetaState",
     physical_name: bool = False,
-    settings: "Optional[PolarsSettings]" = None,
-    storage_options: "Optional[Mapping[str, Any]]" = None,
-    version: "Optional[int]" = None,
+    settings: "PolarsSettings | None" = None,
+    storage_options: "Mapping[str, Any] | None" = None,
+    version: "int | None" = None,
 ) -> "pl.Schema":
     import polars as pl
 
@@ -256,7 +253,7 @@ def get_polars_schema(
     return pl.Schema(res_dict)
 
 
-def _has_datetime_field(dt: "Union[pl.DataType, DataTypeClass]") -> bool:
+def _has_datetime_field(dt: "pl.DataType | DataTypeClass") -> bool:
     import polars as pl
 
     if isinstance(dt, pl.Datetime) or dt == pl.Datetime:
@@ -325,39 +322,39 @@ def _get_polars_expr(conditions: FilterType) -> "pl.Expr":
 
 @overload
 def scan_delta_union(
-    delta_table: "Union[Path, str, MetaState]",
-    conditions: Optional[Union[FilterType, FilterTypeOld]] = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
+    delta_table: "Path | str | MetaState",
+    conditions: FilterType | FilterTypeOld | None = None,
+    storage_options: Mapping[str, Any] | None = None,
     *,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
+    version: "int | None" = None,
+    limit: int | None = None,
 ) -> "pl.LazyFrame": ...
 
 
 @overload
 def scan_delta_union(
-    delta_table: "Union[Path, str, MetaState]",
-    conditions: Optional[Union[FilterType, FilterTypeOld]] = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
+    delta_table: "Path | str | MetaState",
+    conditions: FilterType | FilterTypeOld | None = None,
+    storage_options: Mapping[str, Any] | None = None,
     *,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
-    settings: "Optional[PolarsSettings]" = None,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
-) -> "Union[pl.LazyFrame, pl.DataFrame]": ...
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
+    settings: "PolarsSettings | None" = None,
+    version: "int | None" = None,
+    limit: int | None = None,
+) -> "pl.LazyFrame | pl.DataFrame": ...
 
 
 def scan_delta_union(
-    delta_table: "Union[Path, str, MetaState]",
-    conditions: Optional[Union[FilterType, FilterTypeOld]] = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
+    delta_table: "Path | str | MetaState",
+    conditions: FilterType | FilterTypeOld | None = None,
+    storage_options: Mapping[str, Any] | None = None,
     *,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
-    settings: "Optional[PolarsSettings]" = None,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
-) -> "Union[pl.LazyFrame, pl.DataFrame]":
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
+    settings: "PolarsSettings | None" = None,
+    version: "int | None" = None,
+    limit: int | None = None,
+) -> "pl.LazyFrame | pl.DataFrame":
     import polars as pl
     import polars.datatypes as pldt
 
@@ -378,7 +375,7 @@ def scan_delta_union(
         delta_meta = get_meta(PolarsEngine(), str(delta_table), storage_options_for_delta, version=version)
 
     check_is_supported(delta_meta)
-    all_ds: Union[list[pl.LazyFrame], list[pl.DataFrame]] = []
+    all_ds: list[pl.LazyFrame] | list[pl.DataFrame] = []
     assert delta_meta.schema is not None
     assert delta_meta.last_metadata is not None
     all_fields = delta_meta.schema["fields"]
@@ -402,7 +399,7 @@ def scan_delta_union(
 
     datetime_fields = {key: value for key, value in physical_schema_no_parts.items() if _has_datetime_field(value)}
 
-    dt_mapping: Optional[dict[str, Union[pl.DataType, pldt.DataTypeClass]]] = None
+    dt_mapping: dict[str, pl.DataType | pldt.DataTypeClass] | None = None
     dt_mapping_complete = False
     if settings.use_pyarrow and storage_options and path_for_delta and "://" in str(path_for_delta):
         import fsspec

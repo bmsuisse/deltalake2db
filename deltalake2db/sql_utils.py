@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Optional, TypeVar, Union
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import sqlglot.expressions as ex
 
@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 def read_parquet(
-    path: Union[str, Path, list[Path], list[str], ex.Expr, list[ex.Expr]],
+    path: str | Path | list[Path] | list[str] | ex.Expr | list[ex.Expr],
 ) -> ex.Expr:
     if isinstance(path, list):
         return ex.func(
@@ -37,7 +37,7 @@ def union(selects: Sequence[ex.Expr], *, distinct: bool) -> ex.Expr:
 
 
 def get_filter_expr(
-    conditions: "Optional[Sequence[Union[tuple[str, Operator, Any], ex.Expr]]]",
+    conditions: "Sequence[tuple[str, Operator, Any] | ex.Expr] | None",
 ):
     if not conditions:
         return None
@@ -92,7 +92,7 @@ def struct(items: dict[str, ex.Expr]) -> ex.Struct:
 
 
 def list_transform(
-    param_names: Union[list[str], str],
+    param_names: list[str] | str,
     list_expr: ex.Expr,
     value_expr: ex.Expr,
 ) -> ex.Expr:

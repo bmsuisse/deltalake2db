@@ -1,6 +1,6 @@
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from azure.core.credentials import TokenCredential
@@ -9,7 +9,7 @@ AZURE_EMULATOR_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=de
 STORAGE_SCOPE = "https://storage.azure.com/.default"
 
 
-def _get_credential_from_chain(chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"):
+def _get_credential_from_chain(chain: str, get_credential: "Callable[[str], TokenCredential | None] | None"):
     from azure.identity import (
         AzureCliCredential,
         ChainedTokenCredential,
@@ -79,9 +79,9 @@ def get_account_name_from_path(path: str):
 
 
 def get_storage_options_object_store(
-    path: Union[Path, str],
-    storage_options: Optional[Mapping[str, Any]],
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]",
+    path: Path | str,
+    storage_options: Mapping[str, Any] | None,
+    get_credential: "Callable[[str], TokenCredential | None] | None",
 ):
     # support for "Chain" as in duckdb: https://duckdb.org/docs/extensions/azure#credential_chain-provider
     if storage_options is None:

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
@@ -13,7 +13,7 @@ def test_last_write_time():
 
         t2 = datetime.fromtimestamp(
             list(dt.history(1))[-1]["timestamp"] / 1000.0,
-            tz=timezone.utc,
+            tz=UTC,
         )
         assert meta.last_write_time == t2
         assert meta.version == dt.version()
