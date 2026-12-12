@@ -4,7 +4,7 @@ import sqlglot.expressions as ex
 from typing import Union
 
 if TYPE_CHECKING:
-    from deltalake2db.filter_by_meta import FilterType, Operator
+    from deltalake2db.filter_by_meta import Operator
 
 
 def read_parquet(

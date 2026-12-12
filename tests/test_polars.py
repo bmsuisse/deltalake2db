@@ -10,7 +10,7 @@ def test_partitioning():
 
     as_date = "2021-09-08"
     dt = "tests/data/data-skipping-basic-stats-all-types-columnmapping-name"
-    from deltalake2db import polars_scan_delta, PolarsSettings
+    from deltalake2db import polars_scan_delta
 
     df = polars_scan_delta(
         dt,

@@ -1,10 +1,9 @@
 from collections.abc import Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union, cast
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union
 import sqlglot.expressions as ex
 from deltalake2db.azure_helper import (
     get_storage_options_fsspec,
-    get_storage_options_object_store,
     get_account_name_from_path,
     AZURE_EMULATOR_CONNECTION_STRING,
 )
@@ -19,7 +18,6 @@ from deltalake2db.delta_meta_retrieval import (
     DataType,
     DuckDBEngine,
     MetaState,
-    PrimitiveType,
     get_meta,
     field_to_type,
     PrimitiveField,

@@ -17,7 +17,6 @@ from deltalake2db.azure_helper import (
 from deltalake2db.filter_by_meta import (
     FilterType,
     FilterTypeOld,
-    _can_filter,
     _partition_value_to_python,
     to_new_filter_type,
 )
@@ -31,7 +30,6 @@ import os
 from deltalake2db.delta_meta_retrieval import (
     MetaState,
     PolarsEngine,
-    PrimitiveType,
     get_meta,
     DataType,
     field_to_type,

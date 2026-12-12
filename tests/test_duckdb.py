@@ -127,7 +127,7 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        col_names = [c[0] for c in con.description]
+        [c[0] for c in con.description]
         names = con.fetchall()
         assert len(names) == 1
         assert names[0][0] == "Peter"
@@ -139,7 +139,7 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        col_names = [c[0] for c in con.description]
+        [c[0] for c in con.description]
         names = con.fetchall()
         assert len(names) == 1
         duckdb_create_view_for_delta(
@@ -150,7 +150,7 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        col_names = [c[0] for c in con.description]
+        [c[0] for c in con.description]
         names = con.fetchall()
         assert not "Peter" in [n[0] for n in names]
         assert not "Hans-Jürg" in [n[0] for n in names]
@@ -216,7 +216,6 @@ def test_user_add():
 
 def test_empty_struct():
     # >>> duckdb.execute("""Select { 'lat': 1 } as tester union all select Null""").fetchall()
-    import pyarrow as pa
     import pyarrow.compute as pac
 
     dt = "tests/data/faker2"

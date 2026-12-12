@@ -1,5 +1,4 @@
 from collections import OrderedDict
-from deltalake import DeltaTable
 import polars as pl
 import pytest
 
