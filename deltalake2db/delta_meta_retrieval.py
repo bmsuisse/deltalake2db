@@ -96,7 +96,7 @@ class MetaState:
     delta_path: str
     last_metadata: Union[dict, None] = None
     protocol: Union[DeltaProtocol, None] = None
-    add_actions: dict[str, dict] = {}
+    add_actions: dict[str, dict]
     last_commit_info: Union[dict, None] = None
     version: int = 0
 
