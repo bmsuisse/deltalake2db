@@ -9,9 +9,7 @@ AZURE_EMULATOR_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=de
 STORAGE_SCOPE = "https://storage.azure.com/.default"
 
 
-def _get_credential_from_chain(
-    chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"
-):
+def _get_credential_from_chain(chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"):
     from azure.identity import (
         AzureCliCredential,
         ChainedTokenCredential,
@@ -89,17 +87,13 @@ def get_storage_options_object_store(
     if storage_options is None:
         return path, None
     new_path = path
-    if isinstance(new_path, str) and (
-        ".blob.core.windows.net" in new_path or ".dfs.core.windows.net" in new_path
-    ):
+    if isinstance(new_path, str) and (".blob.core.windows.net" in new_path or ".dfs.core.windows.net" in new_path):
         from urllib.parse import urlparse
 
         up = urlparse(new_path)
         account_name_from_url = up.netloc.split(".")[0]
 
-        new_path = new_path.replace(
-            up.scheme + "://" + up.netloc, up.scheme + "://"
-        ).replace(":///", "://")
+        new_path = new_path.replace(up.scheme + "://" + up.netloc, up.scheme + "://").replace(":///", "://")
     else:
         account_name_from_url = None
     chain = storage_options.get("chain", None)
@@ -121,9 +115,7 @@ def get_storage_options_object_store(
         cred = _get_credential_from_chain(chain, get_credential)
         new_opts["token"] = cred.get_token(STORAGE_SCOPE).token
         if account_name_from_url:
-            new_opts["account_name"] = new_opts.get(
-                "account_name", account_name_from_url
-            )
+            new_opts["account_name"] = new_opts.get("account_name", account_name_from_url)
         return new_path, new_opts
     if "anon" in storage_options and str(storage_options["anon"]).lower() in [
         "1",

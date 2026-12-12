@@ -104,44 +104,32 @@ def test_roundtrip_read_partitioned_filtered(tmp_path, data_batch_1: pl.DataFram
 
     result = (
         polars_scan_delta(tmp_path)
-        .filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        )
+        .filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002])))
         .collect()
     )
 
     assert_frame_equal(
         result,
-        data_batch_1.filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        ),
+        data_batch_1.filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002]))),
         check_row_order=False,
     )
 
     write_deltalake(tmp_path, data_batch_1.to_arrow(), mode="append")
     result = (
         polars_scan_delta(tmp_path)
-        .filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        )
+        .filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002])))
         .collect()
     )
     assert_frame_equal(
         result,
         pl.concat([data_batch_1] * 2).filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
+            (pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002]))
         ),
         check_row_order=False,
     )
 
 
-def test_roundtrip_read_partitioned_filtered_select(
-    tmp_path, data_batch_1: pl.DataFrame
-):
+def test_roundtrip_read_partitioned_filtered_select(tmp_path, data_batch_1: pl.DataFrame):
     write_deltalake(
         tmp_path,
         data_batch_1.to_arrow(),
@@ -151,20 +139,16 @@ def test_roundtrip_read_partitioned_filtered_select(
 
     result = (
         polars_scan_delta(tmp_path)
-        .filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        )
+        .filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002])))
         .select("foo")
         .collect()
     )
 
     assert_frame_equal(
         result,
-        data_batch_1.filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        ).select("foo"),
+        data_batch_1.filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002]))).select(
+            "foo"
+        ),
         check_row_order=False,
     )
 
@@ -175,20 +159,14 @@ def test_roundtrip_read_partitioned_filtered_select(
     )
     result = (
         polars_scan_delta(tmp_path)
-        .filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        )
+        .filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002])))
         .select("foo")
         .collect()
     )
     assert_frame_equal(
         result,
         pl.concat([data_batch_1] * 2)
-        .filter(
-            (pl.col("static_part") == "A")
-            & (pl.col("date_month").is_in([201001, 201002]))
-        )
+        .filter((pl.col("static_part") == "A") & (pl.col("date_month").is_in([201001, 201002])))
         .select("foo"),
         check_row_order=False,
     )

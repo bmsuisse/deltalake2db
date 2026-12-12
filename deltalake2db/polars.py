@@ -58,12 +58,8 @@ class PolarsSettings:
     ):
         import polars as pl
 
-        self.timestamp_ntz_type = timestamp_ntz_type or pl.Datetime(
-            time_unit="us", time_zone=None
-        )
-        self.timestamp_type = timestamp_type or pl.Datetime(
-            time_unit="us", time_zone="utc"
-        )
+        self.timestamp_ntz_type = timestamp_ntz_type or pl.Datetime(time_unit="us", time_zone=None)
+        self.timestamp_type = timestamp_type or pl.Datetime(time_unit="us", time_zone="utc")
         self.exclude_fields = exclude_fields
         self.fields = fields
         self.use_pyarrow = use_pyarrow
@@ -98,11 +94,7 @@ def _get_expr(
             else pl.lit(None, _get_type(dtype, False, settings))
         )
 
-    pn = (
-        meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"])
-        if meta
-        else None
-    )
+    pn = meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"]) if meta else None
     if base_expr is None:
         assert pn is not None
         base_expr = pl.col(pn)
@@ -125,16 +117,12 @@ def _get_expr(
                     *[
                         _get_expr(
                             base_expr.struct.field(
-                                subfield.get("metadata", {}).get(
-                                    "delta.columnMapping.physicalName", subfield["name"]
-                                )
+                                subfield.get("metadata", {}).get("delta.columnMapping.physicalName", subfield["name"])
                             ),
                             field_to_type(subfield),
                             subfield,
                             _get_sub_type(
-                                subfield.get("metadata", {}).get(
-                                    "delta.columnMapping.physicalName", subfield["name"]
-                                )
+                                subfield.get("metadata", {}).get("delta.columnMapping.physicalName", subfield["name"])
                             ),
                             settings,
                         )
@@ -164,9 +152,7 @@ def _get_expr(
     return base_expr.alias(meta["name"]) if meta else base_expr
 
 
-def _get_type(
-    dtype: "DataType", physical: bool, settings: "PolarsSettings"
-) -> "Union[pl.DataType, type[pl.DataType]]":
+def _get_type(dtype: "DataType", physical: bool, settings: "PolarsSettings") -> "Union[pl.DataType, type[pl.DataType]]":
     import polars as pl
 
     if isinstance(dtype, dict) and dtype["type"] == "struct":
@@ -176,9 +162,7 @@ def _get_type(
                     (
                         f["name"]
                         if not physical
-                        else f.get("metadata", {}).get(
-                            "delta.columnMapping.physicalName", f["name"]
-                        )
+                        else f.get("metadata", {}).get("delta.columnMapping.physicalName", f["name"])
                     ),
                     _get_type(field_to_type(f), physical, settings),
                 )
@@ -191,9 +175,7 @@ def _get_type(
         return pl.List(
             pl.Struct(
                 [
-                    pl.Field(
-                        "key", _get_type(dtype["keyType"], physical, settings=settings)
-                    ),
+                    pl.Field("key", _get_type(dtype["keyType"], physical, settings=settings)),
                     pl.Field(
                         "value",
                         _get_type(dtype["valueType"], physical, settings=settings),
@@ -269,9 +251,7 @@ def get_polars_schema(
         if settings.fields and f["name"] not in settings.fields:
             continue
         if physical_name:
-            pn = f.get("metadata", {}).get(
-                "delta.columnMapping.physicalName", f["name"]
-            )
+            pn = f.get("metadata", {}).get("delta.columnMapping.physicalName", f["name"])
         res_dict[pn] = _get_type(field_to_type(f), physical_name, settings)
     return pl.Schema(res_dict)
 
@@ -395,9 +375,7 @@ def scan_delta_union(
         path_for_delta, storage_options_for_delta = get_storage_options_object_store(
             delta_table, storage_options, get_credential
         )
-        delta_meta = get_meta(
-            PolarsEngine(), str(delta_table), storage_options_for_delta, version=version
-        )
+        delta_meta = get_meta(PolarsEngine(), str(delta_table), storage_options_for_delta, version=version)
 
     check_is_supported(delta_meta)
     all_ds: Union[list[pl.LazyFrame], list[pl.DataFrame]] = []
@@ -414,9 +392,7 @@ def scan_delta_union(
     physical_schema_no_parts = physical_schema.copy()
 
     logical_to_physical = {
-        f["name"]: f.get("metadata", {}).get(
-            "delta.columnMapping.physicalName", f["name"]
-        )
+        f["name"]: f.get("metadata", {}).get("delta.columnMapping.physicalName", f["name"])
         for f in all_fields
         if (settings.exclude_fields is None or f["name"] not in settings.exclude_fields)
         and (settings.fields is None or f["name"] in settings.fields)
@@ -424,20 +400,11 @@ def scan_delta_union(
     for pc in delta_meta.last_metadata.get("partitionColumns", []):
         physical_schema_no_parts.pop(logical_to_physical.get(pc, pc))
 
-    datetime_fields = {
-        key: value
-        for key, value in physical_schema_no_parts.items()
-        if _has_datetime_field(value)
-    }
+    datetime_fields = {key: value for key, value in physical_schema_no_parts.items() if _has_datetime_field(value)}
 
     dt_mapping: Optional[dict[str, Union[pl.DataType, pldt.DataTypeClass]]] = None
     dt_mapping_complete = False
-    if (
-        settings.use_pyarrow
-        and storage_options
-        and path_for_delta
-        and "://" in str(path_for_delta)
-    ):
+    if settings.use_pyarrow and storage_options and path_for_delta and "://" in str(path_for_delta):
         import fsspec
 
         proto = str(path_for_delta).split("://")[0]
@@ -449,19 +416,13 @@ def scan_delta_union(
     else:
         pyarrow_opts = None
         storage_options_for_fsspec = None
-    storage_options_for_delta = (
-        dict(storage_options_for_delta) if storage_options_for_delta else None
-    )
+    storage_options_for_delta = dict(storage_options_for_delta) if storage_options_for_delta else None
     for ac in delta_meta.get_add_actions_filtered(conditions, limit=limit):
         fullpath = os.path.join(path_for_delta, ac["path"]).replace("\\", "/")
         if settings.use_pyarrow:
             ds = pl.read_parquet(
                 _strip_file_scheme(fullpath),
-                storage_options=(
-                    dict(storage_options_for_fsspec)
-                    if storage_options_for_fsspec
-                    else None
-                ),
+                storage_options=(dict(storage_options_for_fsspec) if storage_options_for_fsspec else None),
                 glob=False,
                 use_pyarrow=True,
                 pyarrow_options=pyarrow_opts,
@@ -523,20 +484,14 @@ def scan_delta_union(
                 continue
             if settings.fields and field["name"] not in settings.fields:
                 continue
-            pn = field.get("metadata", {}).get(
-                "delta.columnMapping.physicalName", field["name"]
-            )
+            pn = field.get("metadata", {}).get("delta.columnMapping.physicalName", field["name"])
             pv = _to_dict(ac.get("partitionValues", {}))
             if pn in pv:
                 part_vl = pv[pn]
                 _type = field_to_type(field)
                 if isinstance(_type, str):
                     part_vl = _partition_value_to_python(part_vl, _type)
-                selects.append(
-                    pl.lit(part_vl, _get_type(_type, False, settings)).alias(
-                        field["name"]
-                    )
-                )
+                selects.append(pl.lit(part_vl, _get_type(_type, False, settings)).alias(field["name"]))
             else:
                 selects.append(
                     _get_expr(
@@ -544,9 +499,7 @@ def scan_delta_union(
                         field_to_type(field),
                         field,
                         physical_schema.get(
-                            field.get("metadata", {}).get(
-                                "delta.columnMapping.physicalName", field["name"]
-                            )
+                            field.get("metadata", {}).get("delta.columnMapping.physicalName", field["name"])
                         ),
                         settings,
                     )
@@ -562,9 +515,6 @@ def scan_delta_union(
     if len(all_ds) == 0:
         return pl.DataFrame(
             data=[],
-            schema={
-                f["name"]: _get_type(field_to_type(f), False, settings)
-                for f in all_fields
-            },
+            schema={f["name"]: _get_type(field_to_type(f), False, settings) for f in all_fields},
         ).lazy()
     return pl.concat(all_ds, how="diagonal_relaxed")

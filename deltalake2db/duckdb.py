@@ -47,12 +47,7 @@ def _dummy_expr(
             cast_as = type_map.get(field_type)
         return _cast(ex.Null(), cast_as)
     if field_type["type"] == "struct":
-        return squ.struct(
-            {
-                subfield["name"]: _dummy_expr(subfield)
-                for subfield in field_type["fields"]
-            }
-        )
+        return squ.struct({subfield["name"]: _dummy_expr(subfield) for subfield in field_type["fields"]})
     if field_type["type"] == "array":
         return ex.Array(expressions=[_dummy_expr(field_type["elementType"])])
     if field_type["type"] == "map":
@@ -69,11 +64,7 @@ def _dummy_expr(
             )
         )
     field_type = field_type["type"]
-    cast_as = (
-        ex.DataType.build(str(field_type))
-        if str(field_type).startswith("decimal(")
-        else type_map.get(field_type)
-    )
+    cast_as = ex.DataType.build(str(field_type)) if str(field_type).startswith("decimal(") else type_map.get(field_type)
     return _cast(ex.Null(), cast_as)
 
 
@@ -85,11 +76,7 @@ def _get_expr(
     *,
     counter: int = 0,
 ) -> "ex.Expression":
-    pn = (
-        meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"])
-        if meta
-        else None
-    )
+    pn = meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"]) if meta else None
     if base_expr is None:
         assert pn is not None
         base_expr = ex.Column(this=pn)
@@ -169,9 +156,7 @@ def apply_storage_options(
 ):
     if storage_options is None:
         return uri, storage_options
-    if isinstance(uri, str) and (
-        ".blob.core.windows.net" in uri or ".dfs.core.windows.net" in uri
-    ):
+    if isinstance(uri, str) and (".blob.core.windows.net" in uri or ".dfs.core.windows.net" in uri):
         from urllib.parse import urlparse
 
         up = urlparse(uri)
@@ -258,7 +243,9 @@ CONNECTION_STRING '{cr}'
             )
         elif account_name is not None and "account_key" in storage_options:
             ak = storage_options["account_key"]
-            conn_str = f"AccountName={account_name};AccountKey={ak};BlobEndpoint=https://{account_name}.blob.core.windows.net;"
+            conn_str = (
+                f"AccountName={account_name};AccountKey={ak};BlobEndpoint=https://{account_name}.blob.core.windows.net;"
+            )
             con.execute(
                 f"""CREATE SECRET {secret_name} (
 TYPE AZURE,
@@ -306,9 +293,7 @@ ACCOUNT_NAME 'devstoreaccount1'
 );"""
             )
         else:
-            raise ValueError(
-                "No connection string or account_name and account_key provided"
-            )
+            raise ValueError("No connection string or account_name and account_key provided")
     return secret_name
 
 
@@ -373,9 +358,7 @@ def create_view_for_delta(
 
 def get_sql_for_delta_expr(
     table_or_path: "Union[Path , str, MetaState]",
-    conditions: Optional[
-        Union[FilterType, FilterTypeOld, Sequence[ex.Expression]]
-    ] = None,
+    conditions: Optional[Union[FilterType, FilterTypeOld, Sequence[ex.Expression]]] = None,
     select: Union[Sequence[Union[str, ex.Expression]], None] = None,
     distinct=False,
     cte_wrap_name: Union[str, None] = None,
@@ -460,9 +443,7 @@ def get_sql_for_delta_expr(
                 cols_sql: list[ex.Expression] = []
                 for field in delta_fields:
                     field_name = field["name"]
-                    phys_name = field.get("metadata", {}).get(
-                        "delta.columnMapping.physicalName", field_name
-                    )
+                    phys_name = field.get("metadata", {}).get("delta.columnMapping.physicalName", field_name)
 
                     cast_as = None
 
@@ -478,19 +459,10 @@ def get_sql_for_delta_expr(
                         _type = field_to_type(field)
                         if isinstance(_type, str):
                             part_vl = _partition_value_to_python(part_vl, _type)
-                        cols_sql.append(
-                            _cast(ex.convert(part_vl), cast_as).as_(field_name)
-                        )
+                        cols_sql.append(_cast(ex.convert(part_vl), cast_as).as_(field_name))
                     elif "partition." + phys_name in ac:
-                        cols_sql.append(
-                            _cast(
-                                ex.convert(ac["partition." + phys_name]), cast_as
-                            ).as_(field_name)
-                        )
-                    elif (
-                        "partitionValues" in ac
-                        and field["name"] in ac["partitionValues"]
-                    ):
+                        cols_sql.append(_cast(ex.convert(ac["partition." + phys_name]), cast_as).as_(field_name))
+                    elif "partitionValues" in ac and field["name"] in ac["partitionValues"]:
                         cols_sql.append(
                             _cast(
                                 ex.convert(ac["partitionValues"][field["name"]]),
@@ -498,11 +470,7 @@ def get_sql_for_delta_expr(
                             ).as_(field_name)
                         )
                     elif "partition." + field["name"] in ac:
-                        cols_sql.append(
-                            _cast(
-                                ex.convert(ac["partition." + field["name"]]), cast_as
-                            ).as_(field_name)
-                        )
+                        cols_sql.append(_cast(ex.convert(ac["partition." + field["name"]]), cast_as).as_(field_name))
                     elif phys_name in cols:
                         cols_sql.append(
                             _get_expr(
@@ -514,26 +482,17 @@ def get_sql_for_delta_expr(
                     else:
                         cols_sql.append(ex.Null().as_(field_name))
 
-                select_pq = ex.select(
-                    *cols_sql
-                ).from_(
+                select_pq = ex.select(*cols_sql).from_(
                     squ.read_parquet(ex.convert(fullpath))
                 )  # "SELECT " + ", ".join(cols_sql) + " FROM read_parquet('" + fullpath + "')"
                 file_selects.append(select_pq)
             if len(file_selects) == 0:
                 file_selects = []
-                fields = [
-                    _dummy_expr(field).as_(field["name"]) for field in delta_fields
-                ]
+                fields = [_dummy_expr(field).as_(field["name"]) for field in delta_fields]
                 file_selects.append(ex.select(*fields).where("1=0"))
-            file_sql = ex.CTE(
-                this=squ.union(file_selects, distinct=False), alias=delta_table_cte_name
-            )
+            file_sql = ex.CTE(this=squ.union(file_selects, distinct=False), alias=delta_table_cte_name)
             if select:
-                select_exprs = [
-                    ex.column(s, quoted=True) if isinstance(s, str) else s
-                    for s in select
-                ]
+                select_exprs = [ex.column(s, quoted=True) if isinstance(s, str) else s for s in select]
             else:
                 select_exprs = [ex.Star()]
 
@@ -556,16 +515,11 @@ def get_sql_for_delta_expr(
             return se
         assert version is None, "version is not supported with delta extension"
         if select:
-            select_exprs = [
-                ex.column(s, quoted=True) if isinstance(s, str) else s
-                for s in select
-            ]
+            select_exprs = [ex.column(s, quoted=True) if isinstance(s, str) else s for s in select]
         else:
             select_exprs = [ex.Star()]
 
-        se = ex.select(*select_exprs).from_(
-            ex.func("delta_scan", ex.convert(base_path))
-        )
+        se = ex.select(*select_exprs).from_(ex.func("delta_scan", ex.convert(base_path)))
         if distinct:
             se = se.distinct()
         if conds is not None:

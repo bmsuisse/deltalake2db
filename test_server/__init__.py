@@ -33,12 +33,13 @@ def upload_to_azurite():
         for root, _, fls in os.walk(fakeroot):
             for fl in fls:
                 rel = str(Path(root).relative_to(fakeroot))
-                target_path = (
-                    f"td/delta/fake/{rel}/{fl}" if rel != "." else f"td/delta/fake/{fl}"
-                )
-                with suppress(ResourceExistsError), (Path(root) / fl).open(  # already uploaded
-                    "rb"
-                ) as f:
+                target_path = f"td/delta/fake/{rel}/{fl}" if rel != "." else f"td/delta/fake/{fl}"
+                with (
+                    suppress(ResourceExistsError),
+                    (Path(root) / fl).open(  # already uploaded
+                        "rb"
+                    ) as f,
+                ):
                     cc.upload_blob(target_path, f)
 
 

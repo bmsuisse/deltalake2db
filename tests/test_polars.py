@@ -109,9 +109,7 @@ def test_user_add(use_pyarrow):
     from deltalake2db import PolarsSettings, polars_scan_delta
 
     nc = _collect(
-        polars_scan_delta(
-            dt.table_uri, settings=PolarsSettings(use_pyarrow=use_pyarrow)
-        ).select(pl.col("User - iD"))
+        polars_scan_delta(dt.table_uri, settings=PolarsSettings(use_pyarrow=use_pyarrow)).select(pl.col("User - iD"))
     ).to_dicts()
     oc = _collect(
         polars_scan_delta(
@@ -143,9 +141,7 @@ def test_select():
     assert len(df.columns) == 1
     assert "User - iD" in df.columns
 
-    df = _collect(
-        polars_scan_delta(dt, settings=PolarsSettings(exclude_fields=["User - iD"]))
-    )
+    df = _collect(polars_scan_delta(dt, settings=PolarsSettings(exclude_fields=["User - iD"])))
     assert len(df.columns) > 1
     assert "User - iD" not in df.columns
 
@@ -169,9 +165,7 @@ def test_filter_number(use_pyarrow):
 
     from deltalake2db import PolarsSettings, polars_scan_delta
 
-    df = polars_scan_delta(
-        dt, conditions={"Age": 23.0}, settings=PolarsSettings(use_pyarrow=use_pyarrow)
-    )
+    df = polars_scan_delta(dt, conditions={"Age": 23.0}, settings=PolarsSettings(use_pyarrow=use_pyarrow))
     res = _collect(df).to_dicts()
     assert len(res) == 1
     assert res[0]["FirstName"] == "Peter"

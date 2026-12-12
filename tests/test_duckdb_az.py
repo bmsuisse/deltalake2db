@@ -128,10 +128,6 @@ def test_empty_struct(storage_options):
 
         df = con.execute("select * from delta_table").fetch_arrow_table()
         print(df)
-        mc = (
-            df.filter(pc.field("new_name") == "Hans Heiri")
-            .select(["main_coord"])
-            .to_pylist()
-        )
+        mc = df.filter(pc.field("new_name") == "Hans Heiri").select(["main_coord"]).to_pylist()
         assert len(mc) == 1
         assert mc[0]["main_coord"] is None

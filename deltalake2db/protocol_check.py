@@ -18,9 +18,7 @@ def is_protocol_supported(dt: "MetaState") -> bool:
     if prot["minReaderVersion"] <= 3:
         return True
     assert prot["readerFeatures"] is not None
-    un_supported = [
-        f for f in prot["readerFeatures"] if f not in supported_reader_features
-    ]
+    un_supported = [f for f in prot["readerFeatures"] if f not in supported_reader_features]
     return not any(un_supported)
 
 
@@ -34,11 +32,7 @@ def check_is_supported(dt: "MetaState") -> None:
     if prot["minReaderVersion"] <= 3:
         return
     assert prot["readerFeatures"] is not None
-    un_supported = [
-        f for f in prot["readerFeatures"] if f not in supported_reader_features
-    ]
+    un_supported = [f for f in prot["readerFeatures"] if f not in supported_reader_features]
     if not any(un_supported):
         return
-    raise DeltaProtocolError(
-        f"Delta table features not supported: {', '.join(un_supported)}"
-    )
+    raise DeltaProtocolError(f"Delta table features not supported: {', '.join(un_supported)}")

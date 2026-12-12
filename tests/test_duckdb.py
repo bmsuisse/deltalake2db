@@ -14,9 +14,7 @@ def test_col_mapping(use_delta_ext):
     # see https://github.com/duckdb/duckdb-delta/issues/50#issuecomment-2730119786
     select = ["Super Name", "Company Very Short", "age", "new_name"] if use_delta_ext else None
     with duckdb.connect() as con:
-        sql = get_sql_for_delta(
-            dt, duck_con=con, use_delta_ext=use_delta_ext, select=select
-        )
+        sql = get_sql_for_delta(dt, duck_con=con, use_delta_ext=use_delta_ext, select=select)
         print(sql)
         con.execute("create view delta_table as " + sql)
 
@@ -65,9 +63,7 @@ def test_strange_cols(use_delta_ext):
     from deltalake2db import duckdb_create_view_for_delta
 
     with duckdb.connect() as con:
-        duckdb_create_view_for_delta(
-            con, dt, "delta_table", use_delta_ext=use_delta_ext
-        )
+        duckdb_create_view_for_delta(con, dt, "delta_table", use_delta_ext=use_delta_ext)
         con.execute("select * from delta_table")
         assert con.description is not None
         col_names = [c[0] for c in con.description]
@@ -105,9 +101,7 @@ def test_filter_number():
         con.execute("select * from delta_table_1")
         assert con.description is not None
         col_types_1 = [c[1] for c in con.description]
-        duckdb_create_view_for_delta(
-            con, dt, "delta_table_2", conditions={"Age": 500.0}
-        )
+        duckdb_create_view_for_delta(con, dt, "delta_table_2", conditions={"Age": 500.0})
         con.execute("select * from delta_table_2")
         assert con.description is not None
         col_types_2 = [c[1] for c in con.description]
@@ -120,9 +114,7 @@ def test_filter_name():
     from deltalake2db import duckdb_create_view_for_delta
 
     with duckdb.connect() as con:
-        duckdb_create_view_for_delta(
-            con, dt, "delta_table", conditions={"FirstName": "Peter"}
-        )
+        duckdb_create_view_for_delta(con, dt, "delta_table", conditions={"FirstName": "Peter"})
         con.execute("select FirstName from delta_table")
         assert con.description is not None
         names = con.fetchall()
@@ -196,12 +188,8 @@ def test_user_add():
 
     with duckdb.connect() as con:
         duckdb_create_view_for_delta(con, dt.table_uri, "delta_table_n")
-        duckdb_create_view_for_delta(
-            con, dt_o.table_uri, "delta_table_o", version=old_version
-        )
-        con.execute(
-            'select "User - iD" from delta_table_n except select "User - iD" from delta_table_o'
-        )
+        duckdb_create_view_for_delta(con, dt_o.table_uri, "delta_table_o", version=old_version)
+        con.execute('select "User - iD" from delta_table_n except select "User - iD" from delta_table_o')
         res = con.fetchall()
         assert len(res) == 1
         assert res[0][0] == 1555
@@ -222,10 +210,6 @@ def test_empty_struct():
 
         df = con.execute("select * from delta_table").fetch_arrow_table()
         print(df)
-        mc = (
-            df.filter(pac.field("new_name") == "Hans Heiri")
-            .select(["main_coord"])
-            .to_pylist()
-        )
+        mc = df.filter(pac.field("new_name") == "Hans Heiri").select(["main_coord"]).to_pylist()
         assert len(mc) == 1
         assert mc[0]["main_coord"] is None

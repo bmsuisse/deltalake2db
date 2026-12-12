@@ -79,9 +79,7 @@ def _to_dict(pv):
 Operator = Literal["<", "=", ">", ">=", "<=", "<>", "in", "not in"]
 
 
-def _can_value_filter(
-    value, num_records, null_count, min_vl, max_vl
-) -> Optional[Literal[True]]:
+def _can_value_filter(value, num_records, null_count, min_vl, max_vl) -> Optional[Literal[True]]:
     if value is not None and (num_records is not None and num_records == null_count):
         return True
     if null_count == 0 and value is None:
@@ -133,9 +131,7 @@ def _can_filter(
                         return True
                 elif operator in [">", ">=", "<", "<="] and part_vl is None:
                     return True
-                elif operator in [">", ">=", "<", "<="] and isinstance(
-                    value, (float, int)
-                ):
+                elif operator in [">", ">=", "<", "<="] and isinstance(value, (float, int)):
                     part_vl = float(part_vl) if isinstance(value, float) else int(part_vl)  # type: ignore
                     if (
                         (operator == ">" and part_vl <= value)
@@ -165,10 +161,7 @@ def _can_filter(
                 return True
             if operator == "in":
                 assert isinstance(value, (list, tuple, set))
-                if all(
-                    _can_value_filter(v, num_records, null_count, min_vl, max_vl)
-                    for v in value
-                ):
+                if all(_can_value_filter(v, num_records, null_count, min_vl, max_vl) for v in value):
                     return True
             elif operator == "=":
                 if _can_value_filter(value, num_records, null_count, min_vl, max_vl):
@@ -182,10 +175,7 @@ def _can_filter(
                 return True
             elif operator == "not in":
                 assert isinstance(value, (list, tuple, set))
-                if any(
-                    _can_value_filter(v, num_records, null_count, min_vl, max_vl)
-                    for v in value
-                ):
+                if any(_can_value_filter(v, num_records, null_count, min_vl, max_vl) for v in value):
                     return True
 
         return False

@@ -14,12 +14,7 @@ def read_parquet(
     if isinstance(path, list):
         return ex.func(
             "read_parquet",
-            ex.array(
-                *[
-                    ex.Literal.string(str(p)) if isinstance(p, (str, Path)) else p
-                    for p in path
-                ]
-            ),
+            ex.array(*[ex.Literal.string(str(p)) if isinstance(p, (str, Path)) else p for p in path]),
             ex.EQ(
                 this=ex.Column(this=ex.Identifier(this="union_by_name", quoted=False)),
                 expression=ex.Boolean(this=True),
@@ -38,9 +33,7 @@ def union(selects: Sequence[ex.Expression], *, distinct: bool) -> ex.Expression:
         return selects[0]
     if len(selects) == 2:
         return ex.union(selects[0], selects[1], distinct=distinct)
-    return ex.union(
-        selects[0], union(selects[1:], distinct=distinct), distinct=distinct
-    )
+    return ex.union(selects[0], union(selects[1:], distinct=distinct), distinct=distinct)
 
 
 def get_filter_expr(
@@ -94,10 +87,7 @@ def merge_ctes(select: T, other_select: ex.Select) -> T:
 
 def struct(items: dict[str, ex.Expression]) -> ex.Struct:
     return ex.Struct(
-        expressions=[
-            ex.PropertyEQ(this=ex.Identifier(this=k, quoted=True), expression=v)
-            for k, v in items.items()
-        ]
+        expressions=[ex.PropertyEQ(this=ex.Identifier(this=k, quoted=True), expression=v) for k, v in items.items()]
     )
 
 
