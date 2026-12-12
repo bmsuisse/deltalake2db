@@ -127,7 +127,6 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        [c[0] for c in con.description]
         names = con.fetchall()
         assert len(names) == 1
         assert names[0][0] == "Peter"
@@ -139,7 +138,6 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        [c[0] for c in con.description]
         names = con.fetchall()
         assert len(names) == 1
         duckdb_create_view_for_delta(
@@ -150,7 +148,6 @@ def test_filter_name():
         )
         con.execute("select FirstName from delta_table")
         assert con.description is not None
-        [c[0] for c in con.description]
         names = con.fetchall()
         assert not "Peter" in [n[0] for n in names]
         assert not "Hans-Jürg" in [n[0] for n in names]
