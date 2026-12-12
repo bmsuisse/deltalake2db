@@ -7,7 +7,7 @@ classifiers = ["Development Status :: 7 - Inactive"]
 authors = [{ name = "Adrian Ehrsam", email = "adrian.ehrsam@bmsuisse.ch" }]
 dependencies = ["polars >=1.12", "sqlglot >=22.2.1"]
 
-requires-python = "~=3.9"
+requires-python = ">=3.11"
 
 [project.optional-dependencies]
 azure = ["azure-identity >=1.16.0,<2"]
@@ -21,7 +21,7 @@ build-backend = "hatchling.build"
 [tool.pyright]
 venv = ".venv"
 venvPath = "."
-pythonVersion = "3.9"
+pythonVersion = "3.11"
 typeCheckingMode = "basic"
 
 [tool.ruff]
