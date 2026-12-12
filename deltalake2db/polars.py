@@ -245,7 +245,7 @@ def get_polars_schema(
 ) -> "pl.Schema":
     import polars as pl
 
-    from .protocol_check import check_is_supported
+    from deltalake2db.protocol_check import check_is_supported
 
     if settings is None:
         settings = PolarsSettings()
@@ -382,7 +382,7 @@ def scan_delta_union(
     import polars as pl
     import polars.datatypes as pldt
 
-    from .protocol_check import check_is_supported
+    from deltalake2db.protocol_check import check_is_supported
 
     if settings is None:
         settings = PolarsSettings()

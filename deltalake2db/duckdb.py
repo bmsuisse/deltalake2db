@@ -211,7 +211,7 @@ def apply_storage_options_fsspec(
         assert account_name is not None, "account_name must be provided for fsspec"
     proto_name_duckdb = "fsspec_az_" + (account_name or "_emulator")
     if not con.filesystem_is_registered(proto_name_duckdb):
-        from .fsspec_fs import get_az_blob_fs
+        from deltalake2db.fsspec_fs import get_az_blob_fs
 
         fs = get_az_blob_fs(proto_name_duckdb, **opts)
 
@@ -433,7 +433,7 @@ def get_sql_for_delta_expr(
 
     try:
         if not use_delta_ext:
-            from .protocol_check import check_is_supported
+            from deltalake2db.protocol_check import check_is_supported
 
             meta_state = meta_state or get_meta(
                 DuckDBEngine(
