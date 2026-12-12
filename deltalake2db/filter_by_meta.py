@@ -136,17 +136,13 @@ def _can_filter(
                 elif operator in [">", ">=", "<", "<="] and isinstance(
                     value, (float, int)
                 ):
-                    if isinstance(value, float):
-                        part_vl = float(part_vl)  # type: ignore
-                    else:
-                        part_vl = int(part_vl)  # type: ignore
-                    if operator == ">" and part_vl <= value:
-                        return True
-                    elif operator == ">=" and part_vl < value:
-                        return True
-                    elif operator == "<" and part_vl >= value:
-                        return True
-                    elif operator == "<=" and part_vl > value:
+                    part_vl = float(part_vl) if isinstance(value, float) else int(part_vl)  # type: ignore
+                    if (
+                        (operator == ">" and part_vl <= value)
+                        or (operator == ">=" and part_vl < value)
+                        or (operator == "<" and part_vl >= value)
+                        or (operator == "<=" and part_vl > value)
+                    ):
                         return True
                 elif operator == "not in":
                     assert isinstance(value, (list, tuple, set, Sequence))
@@ -177,13 +173,12 @@ def _can_filter(
             elif operator == "=":
                 if _can_value_filter(value, num_records, null_count, min_vl, max_vl):
                     return True
-            elif operator == "<" and min_vl is not None and value <= min_vl:
-                return True
-            elif operator == "<=" and min_vl is not None and value < min_vl:
-                return True
-            elif operator == ">" and max_vl is not None and value >= max_vl:
-                return True
-            elif operator == ">=" and max_vl is not None and value > max_vl:
+            elif (
+                (operator == "<" and min_vl is not None and value <= min_vl)
+                or (operator == "<=" and min_vl is not None and value < min_vl)
+                or (operator == ">" and max_vl is not None and value >= max_vl)
+                or (operator == ">=" and max_vl is not None and value > max_vl)
+            ):
                 return True
             elif operator == "not in":
                 assert isinstance(value, (list, tuple, set))

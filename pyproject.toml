@@ -36,7 +36,7 @@ quote-style = "double"
 line-ending = "auto"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "C4"]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM"]
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"

@@ -338,10 +338,7 @@ def _get_polars_expr(conditions: FilterType) -> "pl.Expr":
             expr = ~pl.col(key).is_in(value)
         else:
             raise ValueError(f"Unknown operator {operator}")
-        if result_expr is None:
-            result_expr = expr
-        else:
-            result_expr = result_expr & expr
+        result_expr = expr if result_expr is None else result_expr & expr
     if result_expr is not None:
         return result_expr
     return pl.lit(True)
@@ -485,7 +482,7 @@ def scan_delta_union(
                 else ds.schema
             )
             dt_mapping_complete = True
-            for pn in datetime_fields.keys():
+            for pn in datetime_fields:
                 dt_mapping = {}
 
                 pys_type = file_schema.get(pn)

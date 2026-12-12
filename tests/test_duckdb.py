@@ -11,12 +11,8 @@ def test_col_mapping(use_delta_ext):
 
     from deltalake2db import get_sql_for_delta
 
-    if (
-        use_delta_ext
-    ):  # see https://github.com/duckdb/duckdb-delta/issues/50#issuecomment-2730119786
-        select = ["Super Name", "Company Very Short", "age", "new_name"]
-    else:
-        select = None
+    # see https://github.com/duckdb/duckdb-delta/issues/50#issuecomment-2730119786
+    select = ["Super Name", "Company Very Short", "age", "new_name"] if use_delta_ext else None
     with duckdb.connect() as con:
         sql = get_sql_for_delta(
             dt, duck_con=con, use_delta_ext=use_delta_ext, select=select
@@ -183,10 +179,7 @@ def test_user_add():
     from deltalake import __version__
     from deltalake.writer import write_deltalake
 
-    if __version__.startswith("0."):
-        engine_args = {"engine": "rust"}
-    else:
-        engine_args = {}
+    engine_args = {"engine": "rust"} if __version__.startswith("0.") else {}
     write_deltalake(
         dt,
         pd.DataFrame({"User - iD": [1555], "FirstName": ["Hansueli"]}),

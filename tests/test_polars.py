@@ -72,10 +72,7 @@ def test_user_add(use_pyarrow):
     from deltalake import __version__ as deltalake_version
     from deltalake.writer import write_deltalake
 
-    if deltalake_version.startswith("0."):
-        engine_args = {"engine": "rust"}
-    else:
-        engine_args = {}
+    engine_args = {"engine": "rust"} if deltalake_version.startswith("0.") else {}
     data = [
         {
             "User - iD": 1555,

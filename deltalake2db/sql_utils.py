@@ -79,10 +79,7 @@ def get_filter_expr(
                 expr = ~ex.column(k, quoted=True).isin(*[ex.convert(i) for i in v])
             else:
                 raise ValueError(f"Unsupported operator: {operator}")
-        if result_expr is None:
-            result_expr = expr
-        else:
-            result_expr = ex.and_(result_expr, expr)
+        result_expr = expr if result_expr is None else ex.and_(result_expr, expr)
     return result_expr
 
 

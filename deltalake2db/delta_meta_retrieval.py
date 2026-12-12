@@ -137,17 +137,16 @@ class MetaState:
                 continue
             yield ac
 
-            if not conditions and limit is not None:
-                if ac.get("stats"):
-                    stats = ac["stats"]
-                    if isinstance(stats, str):
-                        stats = json.loads(stats)
-                    if "numRecords" in stats:
-                        nr = stats["numRecords"]
-                        if nr is not None:
-                            total_count += nr
-                            if total_count >= limit:
-                                break
+            if not conditions and limit is not None and ac.get("stats"):
+                stats = ac["stats"]
+                if isinstance(stats, str):
+                    stats = json.loads(stats)
+                if "numRecords" in stats:
+                    nr = stats["numRecords"]
+                    if nr is not None:
+                        total_count += nr
+                        if total_count >= limit:
+                            break
 
     @property
     def configuration(self) -> dict:
@@ -392,14 +391,9 @@ def _delta_fn(version: int) -> str:
 
 
 def field_to_type(field: Field) -> DataType:
-    if field["type"] == "struct":
+    if field["type"] == "struct" or field["type"] == "array" or field["type"] == "map":
         return field
-    elif field["type"] == "array":
-        return field
-    elif field["type"] == "map":
-        return field
-    else:
-        return field["type"]
+    return field["type"]
 
 
 def get_meta(
