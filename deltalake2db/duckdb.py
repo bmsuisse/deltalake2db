@@ -46,16 +46,16 @@ def _dummy_expr(
         else:
             cast_as = type_map.get(field_type)
         return _cast(ex.Null(), cast_as)
-    elif field_type["type"] == "struct":
+    if field_type["type"] == "struct":
         return squ.struct(
             {
                 subfield["name"]: _dummy_expr(subfield)
                 for subfield in field_type["fields"]
             }
         )
-    elif field_type["type"] == "array":
+    if field_type["type"] == "array":
         return ex.Array(expressions=[_dummy_expr(field_type["elementType"])])
-    elif field_type["type"] == "map":
+    if field_type["type"] == "map":
         return ex.MapFromEntries(
             this=ex.Array(
                 expressions=[
@@ -68,13 +68,13 @@ def _dummy_expr(
                 ]
             )
         )
-    else:
-        field_type = field_type["type"]
-        if str(field_type).startswith("decimal("):
-            cast_as = ex.DataType.build(str(field_type))
-        else:
-            cast_as = type_map.get(field_type)
-        return _cast(ex.Null(), cast_as)
+    field_type = field_type["type"]
+    cast_as = (
+        ex.DataType.build(str(field_type))
+        if str(field_type).startswith("decimal(")
+        else type_map.get(field_type)
+    )
+    return _cast(ex.Null(), cast_as)
 
 
 def _get_expr(
@@ -124,7 +124,7 @@ def _get_expr(
         if alias and meta is not None:
             return struct_expr.as_(meta["name"])
         return struct_expr
-    elif isinstance(dtype, dict) and dtype["type"] == "array":
+    if isinstance(dtype, dict) and dtype["type"] == "array":
         vl = squ.list_transform(
             "x_" + str(counter),
             base_expr,
@@ -237,7 +237,7 @@ def apply_storage_options_azure_ext(
         secrets = cur.fetchall()
         se_names = [s[0] for s in secrets]
     if len(se_names) > 0:  # for now, only one secret is supported in DuckDB, it seems
-        return
+        return None
     account_name = storage_options.get(
         "account_name",
         storage_options.get("azure_storage_account_name", account_name_path),
@@ -403,7 +403,7 @@ def get_sql_for_delta_expr(
         meta_state = None
 
     base_path = base_path.removesuffix("/")
-    is_azure = base_path.startswith("az://") or base_path.startswith("abfss://")
+    is_azure = base_path.startswith(("az://", "abfss://"))
     account_name_path = get_account_name_from_path(base_path) if is_azure else None
     if conditions is not None:
         conditions = to_new_filter_type(conditions)  # type: ignore
@@ -552,29 +552,27 @@ def get_sql_for_delta_expr(
                 s.with_(file_sql.alias, file_sql.args["this"], copy=False)
                 s.with_(cte_wrap_name, se, copy=False)
                 return s
-            else:
-                se.with_(file_sql.alias, file_sql.args["this"], copy=False)
-                return se
-        else:
-            assert version is None, "version is not supported with delta extension"
-            if select:
-                select_exprs = [
-                    ex.column(s, quoted=True) if isinstance(s, str) else s
-                    for s in select
-                ]
-            else:
-                select_exprs = [ex.Star()]
-
-            se = ex.select(*select_exprs).from_(
-                ex.func("delta_scan", ex.convert(base_path))
-            )
-            if distinct:
-                se = se.distinct()
-            if conds is not None:
-                se = se.where(conds)
-            if limit is not None:
-                se = se.limit(limit)
+            se.with_(file_sql.alias, file_sql.args["this"], copy=False)
             return se
+        assert version is None, "version is not supported with delta extension"
+        if select:
+            select_exprs = [
+                ex.column(s, quoted=True) if isinstance(s, str) else s
+                for s in select
+            ]
+        else:
+            select_exprs = [ex.Star()]
+
+        se = ex.select(*select_exprs).from_(
+            ex.func("delta_scan", ex.convert(base_path))
+        )
+        if distinct:
+            se = se.distinct()
+        if conds is not None:
+            se = se.where(conds)
+        if limit is not None:
+            se = se.limit(limit)
+        return se
 
     finally:
         if owns_con:

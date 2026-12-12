@@ -30,15 +30,14 @@ def _get_credential_from_chain(
         "default": DefaultAzureCredential,
     }
     creds = [get_credential(c) or map[c]() for c in creds]
-    cred = ChainedTokenCredential(*creds) if len(creds) > 1 else creds[0]
-    return cred
+    return ChainedTokenCredential(*creds) if len(creds) > 1 else creds[0]
 
 
 def get_storage_options_fsspec(storage_options: Mapping[str, Any]):
     use_emulator = storage_options.get("use_emulator", "0") in ["1", "True", "true"]
     if "connection_string" not in storage_options and use_emulator:
         return {"connection_string": AZURE_EMULATOR_CONNECTION_STRING}
-    elif (
+    if (
         "account_key" not in storage_options
         and "anon" not in storage_options
         and "sas_token" not in storage_options
@@ -114,7 +113,7 @@ def get_storage_options_object_store(
 
     def _get_cred(chain: str):
         if get_credential is None:
-            return None
+            return
 
     if chain is not None:
         new_opts = dict(storage_options)
@@ -126,7 +125,7 @@ def get_storage_options_object_store(
                 "account_name", account_name_from_url
             )
         return new_path, new_opts
-    elif "anon" in storage_options and str(storage_options["anon"]).lower() in [
+    if "anon" in storage_options and str(storage_options["anon"]).lower() in [
         "1",
         "true",
     ]:

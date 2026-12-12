@@ -50,8 +50,7 @@ def start_azurite() -> Container:
         if m.status == "running":
             upload_to_azurite()
             return m
-        else:
-            azurite_server = m
+        azurite_server = m
     except docker.errors.NotFound:
         pass
 

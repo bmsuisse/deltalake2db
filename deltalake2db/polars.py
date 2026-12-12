@@ -144,7 +144,7 @@ def _get_expr(
             )
         )
         return struct_vl.alias(meta["name"]) if meta else struct_vl
-    elif isinstance(dtype, dict) and dtype["type"] == "array":
+    if isinstance(dtype, dict) and dtype["type"] == "array":
         list_vl = (
             pl.when(base_expr.is_null())
             .then(pl.lit(None))
@@ -205,35 +205,34 @@ def _get_type(
     dtype_str = dtype
     if dtype_str == "string":
         return pl.String
-    elif dtype_str in ["int", "integer"]:
+    if dtype_str in ["int", "integer"]:
         return pl.Int32
-    elif dtype_str == "long":
+    if dtype_str == "long":
         return pl.Int64
-    elif dtype_str == "double":
+    if dtype_str == "double":
         return pl.Float64
-    elif dtype_str == "float":
+    if dtype_str == "float":
         return pl.Float32
-    elif dtype_str == "boolean":
+    if dtype_str == "boolean":
         return pl.Boolean
-    elif dtype_str == "date":
+    if dtype_str == "date":
         return pl.Date
-    elif dtype_str == "timestamp":
+    if dtype_str == "timestamp":
         return settings.timestamp_type
-    elif dtype_str == "binary":
+    if dtype_str == "binary":
         return pl.Binary
-    elif dtype_str.startswith("decimal"):
+    if dtype_str.startswith("decimal"):
         precision, scale = dtype_str.split("(")[1].split(")")[0].split(",")
         return pl.Decimal(int(precision), int(scale))
-    elif dtype_str == "short":
+    if dtype_str == "short":
         return pl.Int16
-    elif dtype == "byte":
+    if dtype == "byte":
         return pl.Int8
-    elif dtype_str == "null":
+    if dtype_str == "null":
         return pl.Null
-    elif dtype_str in ["timestampNtz", "timestamp_ntz"]:
+    if dtype_str in ["timestampNtz", "timestamp_ntz"]:
         return settings.timestamp_ntz_type
-    else:
-        return pl.Object
+    return pl.Object
 
 
 def get_polars_schema(
