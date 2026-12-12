@@ -5,7 +5,7 @@ description = "DEPRECATED: no longer maintained. Read Delta Lake tables with Duc
 readme = "README.md"
 classifiers = ["Development Status :: 7 - Inactive"]
 authors = [{ name = "Adrian Ehrsam", email = "adrian.ehrsam@bmsuisse.ch" }]
-dependencies = ["polars >=1.12", "sqlglot >=22.2.1"]
+dependencies = ["polars >=1.12", "sqlglot >=30"]
 
 requires-python = ">=3.11"
 

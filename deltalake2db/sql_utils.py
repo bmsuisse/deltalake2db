@@ -9,8 +9,8 @@ if TYPE_CHECKING:
 
 
 def read_parquet(
-    path: Union[str, Path, list[Path], list[str], ex.Expression, list[ex.Expression]],
-) -> ex.Expression:
+    path: Union[str, Path, list[Path], list[str], ex.Expr, list[ex.Expr]],
+) -> ex.Expr:
     if isinstance(path, list):
         return ex.func(
             "read_parquet",
@@ -26,7 +26,7 @@ def read_parquet(
     )
 
 
-def union(selects: Sequence[ex.Expression], *, distinct: bool) -> ex.Expression:
+def union(selects: Sequence[ex.Expr], *, distinct: bool) -> ex.Expr:
     if len(selects) == 0:
         raise ValueError("No selects to union")
     if len(selects) == 1:
@@ -37,13 +37,13 @@ def union(selects: Sequence[ex.Expression], *, distinct: bool) -> ex.Expression:
 
 
 def get_filter_expr(
-    conditions: "Optional[Sequence[Union[tuple[str, Operator, Any], ex.Expression]]]",
+    conditions: "Optional[Sequence[Union[tuple[str, Operator, Any], ex.Expr]]]",
 ):
     if not conditions:
         return None
     result_expr = None
     for tuple_or_expr in conditions:
-        if isinstance(tuple_or_expr, ex.Expression):
+        if isinstance(tuple_or_expr, ex.Expr):
             expr = tuple_or_expr
         else:
             k, operator, v = tuple_or_expr
@@ -85,7 +85,7 @@ def merge_ctes(select: T, other_select: ex.Select) -> T:
     return new_select
 
 
-def struct(items: dict[str, ex.Expression]) -> ex.Struct:
+def struct(items: dict[str, ex.Expr]) -> ex.Struct:
     return ex.Struct(
         expressions=[ex.PropertyEQ(this=ex.Identifier(this=k, quoted=True), expression=v) for k, v in items.items()]
     )
@@ -93,9 +93,9 @@ def struct(items: dict[str, ex.Expression]) -> ex.Struct:
 
 def list_transform(
     param_names: Union[list[str], str],
-    list_expr: ex.Expression,
-    value_expr: ex.Expression,
-) -> ex.Expression:
+    list_expr: ex.Expr,
+    value_expr: ex.Expr,
+) -> ex.Expr:
     if isinstance(param_names, str):
         param_names = [param_names]
     return ex.func(

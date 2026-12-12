@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from azure.core.credentials import TokenCredential
 
 
-def _cast(s: ex.Expression, t: Optional[ex.DATA_TYPE]):
+def _cast(s: ex.Expr, t: Optional[ex.DATA_TYPE]):
     if t is None:
         return s
     return ex.cast(s, t)
@@ -39,7 +39,7 @@ def _cast(s: ex.Expression, t: Optional[ex.DATA_TYPE]):
 
 def _dummy_expr(
     field_type: "DataType | PrimitiveField",
-) -> ex.Expression:
+) -> ex.Expr:
     if isinstance(field_type, str):
         if str(field_type).startswith("decimal("):
             cast_as = ex.DataType.build(str(field_type))
@@ -69,13 +69,13 @@ def _dummy_expr(
 
 
 def _get_expr(
-    base_expr: "ex.Expression|None",
+    base_expr: "ex.Expr|None",
     dtype: "DataType",
     meta: "Optional[Field]",
     alias=True,
     *,
     counter: int = 0,
-) -> "ex.Expression":
+) -> "ex.Expr":
     pn = meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"]) if meta else None
     if base_expr is None:
         assert pn is not None
@@ -358,8 +358,8 @@ def create_view_for_delta(
 
 def get_sql_for_delta_expr(
     table_or_path: "Union[Path , str, MetaState]",
-    conditions: Optional[Union[FilterType, FilterTypeOld, Sequence[ex.Expression]]] = None,
-    select: Union[Sequence[Union[str, ex.Expression]], None] = None,
+    conditions: Optional[Union[FilterType, FilterTypeOld, Sequence[ex.Expr]]] = None,
+    select: Union[Sequence[Union[str, ex.Expr]], None] = None,
     distinct=False,
     cte_wrap_name: Union[str, None] = None,
     action_filter: Union[Callable[[dict], bool], None] = None,
@@ -440,7 +440,7 @@ def get_sql_for_delta_expr(
                 with duck_con.cursor() as cur:
                     cur.execute(f"select name from parquet_schema('{fullpath}')")
                     cols: list[str] = [c[0] for c in cur.fetchall()]
-                cols_sql: list[ex.Expression] = []
+                cols_sql: list[ex.Expr] = []
                 for field in delta_fields:
                     field_name = field["name"]
                     phys_name = field.get("metadata", {}).get("delta.columnMapping.physicalName", field_name)
