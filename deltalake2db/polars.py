@@ -24,6 +24,7 @@ from deltalake2db.filter_by_meta import (
 if TYPE_CHECKING:
     import polars as pl
     import polars.schema as pl_schema
+    from polars.datatypes import DataTypeClass
     from azure.core.credentials import TokenCredential
 from collections import OrderedDict
 import os
@@ -84,7 +85,7 @@ def _get_expr(
     base_expr: "Union[pl.Expr,None]",
     dtype: "DataType",
     meta: "Optional[Field]",
-    parquet_field: "Optional[pl.PolarsDataType]",
+    parquet_field: "Optional[Union[pl.DataType, DataTypeClass]]",
     settings: "PolarsSettings",
 ) -> "pl.Expr":
     import polars as pl
@@ -106,7 +107,7 @@ def _get_expr(
         base_expr = pl.col(pn)
     if isinstance(dtype, dict) and dtype["type"] == "struct":
 
-        def _get_sub_type(name: str) -> "pl.PolarsDataType| None":
+        def _get_sub_type(name: str) -> "Union[pl.DataType, DataTypeClass, None]":
             if parquet_field is None:
                 return None
             assert isinstance(parquet_field, pl.Struct)
@@ -274,7 +275,7 @@ def get_polars_schema(
     return pl.Schema(res_dict)
 
 
-def _has_datetime_field(dt: "pl.PolarsDataType") -> bool:
+def _has_datetime_field(dt: "Union[pl.DataType, DataTypeClass]") -> bool:
     import polars as pl
 
     if isinstance(dt, pl.Datetime) or dt == pl.Datetime:
