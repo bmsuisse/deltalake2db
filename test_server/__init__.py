@@ -36,8 +36,8 @@ def upload_to_azurite():
                 target_path = (
                     f"td/delta/fake/{rel}/{fl}" if rel != "." else f"td/delta/fake/{fl}"
                 )
-                with suppress(ResourceExistsError), open(  # already uploaded
-                    os.path.join(root, fl), "rb"
+                with suppress(ResourceExistsError), (Path(root) / fl).open(  # already uploaded
+                    "rb"
                 ) as f:
                     cc.upload_blob(target_path, f)
 

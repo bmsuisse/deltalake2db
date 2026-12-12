@@ -286,10 +286,10 @@ class PolarsEngine(MetadataEngine):
     def list_files(
         self, path: str, storage_options: Optional[Mapping[str, Any]] = None
     ) -> Sequence[str]:
-        import os
+        from pathlib import Path
 
         assert storage_options is None, "for now, storage_options must be None"
-        return os.listdir(path)
+        return [p.name for p in Path(path).iterdir()]
 
     def read_parquet(
         self, path: str, storage_options: Optional[Mapping[str, Any]] = None
