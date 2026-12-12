@@ -23,13 +23,13 @@ def _get_credential_from_chain(
     get_credential = get_credential or (lambda x: None)
 
     creds = chain.split(";")
-    map = {
+    credential_types = {
         "cli": AzureCliCredential,
         "env": EnvironmentCredential,
         "managed_identity": ManagedIdentityCredential,
         "default": DefaultAzureCredential,
     }
-    creds = [get_credential(c) or map[c]() for c in creds]
+    creds = [get_credential(c) or credential_types[c]() for c in creds]
     return ChainedTokenCredential(*creds) if len(creds) > 1 else creds[0]
 
 

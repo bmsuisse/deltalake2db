@@ -11,58 +11,58 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def _partition_value_to_python(value: str, type: "PrimitiveType"):
+def _partition_value_to_python(value: str, part_type: "PrimitiveType"):
     if value is None:
         return None
-    if type == "string":
+    if part_type == "string":
         return value
-    if type in ["integer", "byte", "short"]:
+    if part_type in ["integer", "byte", "short"]:
         return int(value)
-    if type == "long":
+    if part_type == "long":
         return int(value)
-    if type == "float":
+    if part_type == "float":
         return float(value)
-    if type == "double":
+    if part_type == "double":
         return float(value)
-    if type == "boolean":
+    if part_type == "boolean":
         return value.lower() in ("true", "1", "t", "y", "yes")
-    if type == "date":
+    if part_type == "date":
         return date.fromisoformat(value)
-    if type in ("timestamp", "timestamp_ntz"):
+    if part_type in ("timestamp", "timestamp_ntz"):
         return datetime.fromisoformat(value)
-    if type == "binary":
+    if part_type == "binary":
         return bytes.fromhex(value)
-    if type == "decimal":
+    if part_type == "decimal":
         from decimal import Decimal
 
         return Decimal(value)
-    if type.startswith("decimal(") and type.endswith(")"):
+    if part_type.startswith("decimal(") and part_type.endswith(")"):
         from decimal import Decimal
 
         return Decimal(value)
-    raise ValueError(f"Unknown partition type: {type}")
+    raise ValueError(f"Unknown partition type: {part_type}")
 
 
-def _serialize_partition_value(value, type: "PrimitiveType"):
+def _serialize_partition_value(value, part_type: "PrimitiveType"):
     if isinstance(value, (list, tuple, set)):
-        return [_serialize_partition_value(v, type) for v in value]
+        return [_serialize_partition_value(v, part_type) for v in value]
     # implements https://github.com/delta-io/delta/blob/master/PROTOCOL.md#partition-value-serialization
     if value is None:
         return None
-    if type == "string":
+    if part_type == "string":
         return value
-    if type in ["integer", "byte", "short", "long"]:
+    if part_type in ["integer", "byte", "short", "long"]:
         return str(value)
-    if type == "date":
+    if part_type == "date":
         return value.isoformat() if isinstance(value, date) else str(value)
-    if type in ("timestamp", "timestamp_ntz"):
+    if part_type in ("timestamp", "timestamp_ntz"):
         # {year}-{month}-{day} {hour}:{minute}:{second} or {year}-{month}-{day} {hour}:{minute}:{second}.{microsecond}
         if isinstance(value, datetime):
             return value.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
         return str(value)
-    if type == "boolean":
+    if part_type == "boolean":
         return "true" if value else "false"
-    if type == "binary":
+    if part_type == "binary":
         # code as "\u0001\u0002\u0003"
         if isinstance(value, bytes):
             return value.decode("utf-8", errors="ignore")
