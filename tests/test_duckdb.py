@@ -149,8 +149,8 @@ def test_filter_name():
         con.execute("select FirstName from delta_table")
         assert con.description is not None
         names = con.fetchall()
-        assert not "Peter" in [n[0] for n in names]
-        assert not "Hans-Jürg" in [n[0] for n in names]
+        assert "Peter" not in [n[0] for n in names]
+        assert "Hans-Jürg" not in [n[0] for n in names]
 
 
 def test_user_empty():

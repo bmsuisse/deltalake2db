@@ -13,9 +13,9 @@ def test_get_storage_options_fsspec():
     from deltalake2db.azure_helper import get_storage_options_fsspec
 
     opt = get_storage_options_fsspec({"chain": "managed_identity"})
-    assert opt["exclude_powershell_credential"] == True
-    assert opt["exclude_managed_identity_credential"] == False
-    assert opt["exclude_cli_credential"] == True
+    assert opt["exclude_powershell_credential"]
+    assert not opt["exclude_managed_identity_credential"]
+    assert opt["exclude_cli_credential"]
 
 
 def test_get_storage_options_object_store():
