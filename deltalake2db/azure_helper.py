@@ -1,5 +1,5 @@
-from typing import Mapping, Optional, TYPE_CHECKING, Callable, Union, Any
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union
 
 if TYPE_CHECKING:
     from azure.core.credentials import TokenCredential
@@ -12,11 +12,11 @@ def _get_credential_from_chain(
     chain: str, get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]"
 ):
     from azure.identity import (
+        AzureCliCredential,
         ChainedTokenCredential,
         DefaultAzureCredential,
-        ManagedIdentityCredential,
-        AzureCliCredential,
         EnvironmentCredential,
+        ManagedIdentityCredential,
     )
 
     get_credential = get_credential or (lambda x: None)

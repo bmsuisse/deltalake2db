@@ -1,4 +1,5 @@
 from collections import OrderedDict
+
 import duckdb
 import polars as pl
 import pytest

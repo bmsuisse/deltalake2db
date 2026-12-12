@@ -1,8 +1,9 @@
 from collections import OrderedDict
 from typing import Union
-from deltalake import DeltaTable
+
 import polars as pl
 import pytest
+from deltalake import DeltaTable
 
 
 def test_partitioning():
@@ -24,7 +25,7 @@ def test_partitioning():
 def test_col_mapping(use_pyarrow):
     dt = "tests/data/faker2"
 
-    from deltalake2db import polars_scan_delta, PolarsSettings
+    from deltalake2db import PolarsSettings, polars_scan_delta
 
     df = polars_scan_delta(dt, settings=PolarsSettings(use_pyarrow=use_pyarrow))
 
@@ -60,6 +61,7 @@ def _collect(df: Union[pl.DataFrame, pl.LazyFrame]):
 @pytest.mark.parametrize("use_pyarrow", [True, False])
 def test_user_add(use_pyarrow):
     import shutil
+
     import pyarrow as pa
 
     shutil.rmtree("tests/data/_user3", ignore_errors=True)
@@ -67,8 +69,8 @@ def test_user_add(use_pyarrow):
     dt = DeltaTable("tests/data/_user3")
 
     old_version = dt.version()
-    from deltalake.writer import write_deltalake
     from deltalake import __version__ as deltalake_version
+    from deltalake.writer import write_deltalake
 
     if deltalake_version.startswith("0."):
         engine_args = {"engine": "rust"}
@@ -105,8 +107,9 @@ def test_user_add(use_pyarrow):
     dt_o = DeltaTable("tests/data/_user3")
     dt_o.load_as_version(old_version)
 
-    from deltalake2db import polars_scan_delta, PolarsSettings
     import polars as pl
+
+    from deltalake2db import PolarsSettings, polars_scan_delta
 
     nc = _collect(
         polars_scan_delta(
@@ -137,7 +140,7 @@ def test_user_empty():
 def test_select():
     dt = "tests/data/user"
 
-    from deltalake2db import polars_scan_delta, PolarsSettings
+    from deltalake2db import PolarsSettings, polars_scan_delta
 
     df = _collect(polars_scan_delta(dt, settings=PolarsSettings(fields=["User - iD"])))
     assert len(df.columns) == 1
@@ -154,7 +157,7 @@ def test_select():
 def test_strange_cols(use_pyarrow):
     dt = "tests/data/user"
 
-    from deltalake2db import polars_scan_delta, PolarsSettings
+    from deltalake2db import PolarsSettings, polars_scan_delta
 
     df = polars_scan_delta(dt, settings=PolarsSettings(use_pyarrow=use_pyarrow))
 
@@ -167,7 +170,7 @@ def test_strange_cols(use_pyarrow):
 def test_filter_number(use_pyarrow):
     dt = "tests/data/user"
 
-    from deltalake2db import polars_scan_delta, PolarsSettings
+    from deltalake2db import PolarsSettings, polars_scan_delta
 
     df = polars_scan_delta(
         dt, conditions={"Age": 23.0}, settings=PolarsSettings(use_pyarrow=use_pyarrow)
@@ -204,9 +207,10 @@ def test_filter_number(use_pyarrow):
 
 
 def test_filter_all():
-    from deltalake2db.polars import _get_polars_expr
-    from deltalake2db.filter_by_meta import Operator
     from typing import get_args
+
+    from deltalake2db.filter_by_meta import Operator
+    from deltalake2db.polars import _get_polars_expr
 
     for op in get_args(Operator):
         _get_polars_expr([("a", op, 1 if op not in ("in", "not in") else [1, 2, 3])])
@@ -224,7 +228,7 @@ def test_filter_name():
 
 
 def test_schema():
-    from deltalake2db import polars_scan_delta, get_polars_schema
+    from deltalake2db import get_polars_schema, polars_scan_delta
 
     for tbl in ["user", "faker2", "user_empty"]:
         dt = "tests/data/" + tbl

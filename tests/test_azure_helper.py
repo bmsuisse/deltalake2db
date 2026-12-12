@@ -1,5 +1,6 @@
-from azure.core.credentials import TokenCredential, AccessToken
 from datetime import datetime, timedelta
+
+from azure.core.credentials import AccessToken, TokenCredential
 
 
 class FakeCredential(TokenCredential):

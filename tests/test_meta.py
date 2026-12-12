@@ -1,5 +1,6 @@
-from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
 from datetime import date, datetime, timezone
+
+from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
 
 def test_last_write_time():
@@ -19,7 +20,7 @@ def test_last_write_time():
 
 
 def test_stat_pushdown():
-    from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
+    from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
     path = "tests/data/data-skipping-basic-stats-all-types-columnmapping-name"
     m = get_meta(PolarsEngine(), path)
@@ -29,7 +30,7 @@ def test_stat_pushdown():
 
 
 def test_filtering():
-    from deltalake2db.delta_meta_retrieval import get_meta, PolarsEngine
+    from deltalake2db.delta_meta_retrieval import PolarsEngine, get_meta
 
     dt = "tests/data/data-reader-partition-values"
     m = get_meta(PolarsEngine(), dt)
@@ -80,7 +81,7 @@ def test_filtering():
 
 
 def test_limit_pushdown():
-    from deltalake2db import get_deltalake_meta, PolarsMetaEngine
+    from deltalake2db import PolarsMetaEngine, get_deltalake_meta
 
     dt = "tests/data/data-skipping-basic-stats-all-types-columnmapping-name"
     m = get_deltalake_meta(PolarsMetaEngine(), dt)

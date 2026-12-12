@@ -1,10 +1,11 @@
+import os
 from pathlib import Path
-import docker
-from docker.models.containers import Container
 from time import sleep
 from typing import Optional, cast
+
+import docker
 import docker.errors
-import os
+from docker.models.containers import Container
 
 
 def get_test_blobstorage():

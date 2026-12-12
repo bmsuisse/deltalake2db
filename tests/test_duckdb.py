@@ -1,4 +1,5 @@
 from collections import OrderedDict
+
 import duckdb
 import polars as pl
 import pytest
@@ -80,9 +81,10 @@ def test_strange_cols(use_delta_ext):
 
 
 def test_filter_all():
-    from deltalake2db.sql_utils import get_filter_expr
-    from deltalake2db.filter_by_meta import Operator
     from typing import get_args
+
+    from deltalake2db.filter_by_meta import Operator
+    from deltalake2db.sql_utils import get_filter_expr
 
     for op in get_args(Operator):
         get_filter_expr([("a", op, 1 if op not in ("in", "not in") else [1, 2, 3])])
@@ -169,6 +171,7 @@ def test_user_empty():
 
 def test_user_add():
     import shutil
+
     import pandas as pd
     from deltalake import DeltaTable
 
@@ -177,8 +180,8 @@ def test_user_add():
 
     dt = DeltaTable("tests/data/_user2")
     old_version = dt.version()
-    from deltalake.writer import write_deltalake
     from deltalake import __version__
+    from deltalake.writer import write_deltalake
 
     if __version__.startswith("0."):
         engine_args = {"engine": "rust"}

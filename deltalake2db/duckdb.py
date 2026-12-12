@@ -1,32 +1,34 @@
 from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Union
+
 import sqlglot.expressions as ex
+
+import deltalake2db.sql_utils as squ
 from deltalake2db.azure_helper import (
-    get_storage_options_fsspec,
-    get_account_name_from_path,
     AZURE_EMULATOR_CONNECTION_STRING,
+    get_account_name_from_path,
+    get_storage_options_fsspec,
+)
+from deltalake2db.delta_meta_retrieval import (
+    DataType,
+    DuckDBEngine,
+    Field,
+    MetaState,
+    PrimitiveField,
+    field_to_type,
+    get_meta,
 )
 from deltalake2db.filter_by_meta import (
     FilterType,
     FilterTypeOld,
-    to_new_filter_type,
     _partition_value_to_python,
-)
-import deltalake2db.sql_utils as squ
-from deltalake2db.delta_meta_retrieval import (
-    DataType,
-    DuckDBEngine,
-    MetaState,
-    get_meta,
-    field_to_type,
-    PrimitiveField,
-    Field,
+    to_new_filter_type,
 )
 
 if TYPE_CHECKING:
-    from azure.core.credentials import TokenCredential
     import duckdb
+    from azure.core.credentials import TokenCredential
 
 
 def _cast(s: ex.Expression, t: Optional[ex.DATA_TYPE]):

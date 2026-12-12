@@ -1,7 +1,7 @@
-import logging
 import json
+import logging
 from datetime import date, datetime
-from typing import Mapping, Optional, Any, Sequence, Union, Literal, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Literal, Mapping, Optional, Sequence, Union
 
 if TYPE_CHECKING:
     from deltalake2db.delta_meta_retrieval import PrimitiveType

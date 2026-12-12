@@ -1,7 +1,7 @@
 from pathlib import Path
-from typing import Optional, Sequence, Any, TypeVar, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, Optional, Sequence, TypeVar, Union
+
 import sqlglot.expressions as ex
-from typing import Union
 
 if TYPE_CHECKING:
     from deltalake2db.filter_by_meta import Operator

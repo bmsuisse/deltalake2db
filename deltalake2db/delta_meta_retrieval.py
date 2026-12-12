@@ -1,21 +1,21 @@
+import json
 from typing import (
-    Sequence,
-    Union,
-    Protocol,
     TYPE_CHECKING,
-    TypedDict,
-    Literal,
-    Optional,
-    Mapping,
     Any,
+    Literal,
+    Mapping,
+    Optional,
+    Protocol,
+    Sequence,
+    TypedDict,
+    Union,
     cast,
 )
-import json
-
 
 if TYPE_CHECKING:
     import duckdb
     import pyarrow.fs as pafs
+
     from deltalake2db.filter_by_meta import FilterType
 
 

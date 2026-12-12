@@ -2,17 +2,17 @@ from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     Any,
-    Mapping,
-    cast,
-    Union,
-    Optional,
     Callable,
+    Mapping,
+    Optional,
+    Union,
+    cast,
     overload,
 )
 
 from deltalake2db.azure_helper import (
-    get_storage_options_object_store,
     get_storage_options_fsspec,
+    get_storage_options_object_store,
 )
 from deltalake2db.filter_by_meta import (
     FilterType,
@@ -24,17 +24,18 @@ from deltalake2db.filter_by_meta import (
 if TYPE_CHECKING:
     import polars as pl
     import polars.schema as pl_schema
-    from polars.datatypes import DataTypeClass
     from azure.core.credentials import TokenCredential
-from collections import OrderedDict
+    from polars.datatypes import DataTypeClass
 import os
+from collections import OrderedDict
+
 from deltalake2db.delta_meta_retrieval import (
+    DataType,
+    Field,
     MetaState,
     PolarsEngine,
-    get_meta,
-    DataType,
     field_to_type,
-    Field,
+    get_meta,
 )
 
 
@@ -242,8 +243,9 @@ def get_polars_schema(
     storage_options: "Optional[Mapping[str, Any]]" = None,
     version: "Optional[int]" = None,
 ) -> "pl.Schema":
-    from .protocol_check import check_is_supported
     import polars as pl
+
+    from .protocol_check import check_is_supported
 
     if settings is None:
         settings = PolarsSettings()
@@ -382,6 +384,7 @@ def scan_delta_union(
 ) -> "Union[pl.LazyFrame, pl.DataFrame]":
     import polars as pl
     import polars.datatypes as pldt
+
     from .protocol_check import check_is_supported
 
     if settings is None:

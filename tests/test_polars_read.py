@@ -1,9 +1,11 @@
-from deltalake import write_deltalake
+from datetime import datetime
+
 import polars as pl
 import pytest
+from deltalake import write_deltalake
 from polars.testing import assert_frame_equal
+
 from deltalake2db import polars_scan_delta
-from datetime import datetime
 
 
 @pytest.fixture()
