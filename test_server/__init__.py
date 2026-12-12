@@ -34,13 +34,9 @@ def upload_to_azurite():
             for fl in fls:
                 rel = str(Path(root).relative_to(fakeroot))
                 target_path = f"td/delta/fake/{rel}/{fl}" if rel != "." else f"td/delta/fake/{fl}"
-                with (
-                    suppress(ResourceExistsError),
-                    (Path(root) / fl).open(  # already uploaded
-                        "rb"
-                    ) as f,
-                ):
-                    cc.upload_blob(target_path, f)
+                data = (Path(root) / fl).read_bytes()
+                with suppress(ResourceExistsError):  # already uploaded
+                    cc.upload_blob(target_path, data)
 
 
 def start_azurite() -> Container:
