@@ -1,12 +1,11 @@
 import json
+from collections.abc import Mapping, Sequence
 from typing import (
     TYPE_CHECKING,
     Any,
     Literal,
-    Mapping,
     Optional,
     Protocol,
-    Sequence,
     TypedDict,
     Union,
     cast,

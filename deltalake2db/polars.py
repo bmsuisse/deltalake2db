@@ -1,9 +1,9 @@
+from collections.abc import Mapping
 from pathlib import Path
 from typing import (
     TYPE_CHECKING,
     Any,
     Callable,
-    Mapping,
     Optional,
     Union,
     cast,
