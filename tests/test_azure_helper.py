@@ -1,11 +1,11 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from azure.core.credentials import AccessToken, TokenCredential
 
 
 class FakeCredential(TokenCredential):
     def get_token(self, *args, **kwargs) -> AccessToken:
-        return AccessToken("fake_token", int((datetime.now(timezone.utc) + timedelta(days=1)).timestamp()))
+        return AccessToken("fake_token", int((datetime.now(UTC) + timedelta(days=1)).timestamp()))
 
 
 def test_get_storage_options_fsspec():

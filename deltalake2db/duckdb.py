@@ -1,6 +1,6 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import sqlglot.expressions as ex
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from azure.core.credentials import TokenCredential
 
 
-def _cast(s: ex.Expression, t: Optional[ex.DATA_TYPE]):
+def _cast(s: ex.Expr, t: ex.DATA_TYPE | None):
     if t is None:
         return s
     return ex.cast(s, t)
@@ -39,7 +39,7 @@ def _cast(s: ex.Expression, t: Optional[ex.DATA_TYPE]):
 
 def _dummy_expr(
     field_type: "DataType | PrimitiveField",
-) -> ex.Expression:
+) -> ex.Expr:
     if isinstance(field_type, str):
         if str(field_type).startswith("decimal("):
             cast_as = ex.DataType.build(str(field_type))
@@ -69,13 +69,13 @@ def _dummy_expr(
 
 
 def _get_expr(
-    base_expr: "ex.Expression|None",
+    base_expr: "ex.Expr|None",
     dtype: "DataType",
-    meta: "Optional[Field]",
+    meta: "Field | None",
     alias=True,
     *,
     counter: int = 0,
-) -> "ex.Expression":
+) -> "ex.Expr":
     pn = meta.get("metadata", {}).get("delta.columnMapping.physicalName", meta["name"]) if meta else None
     if base_expr is None:
         assert pn is not None
@@ -149,8 +149,8 @@ def load_install_extension(con: "duckdb.DuckDBPyConnection", ext_name: str):
 
 def apply_storage_options(
     con: "duckdb.DuckDBPyConnection",
-    uri: Union[str, Path],
-    storage_options: Optional[Mapping[str, Any]],
+    uri: str | Path,
+    storage_options: Mapping[str, Any] | None,
     *,
     use_fsspec: bool = False,
 ):
@@ -183,7 +183,7 @@ def apply_storage_options_fsspec(
     con: "duckdb.DuckDBPyConnection",
     base_path: str,
     storage_options: Mapping[str, Any],
-    account_name_path: Optional[str] = None,
+    account_name_path: str | None = None,
 ):
     use_emulator = storage_options.get("use_emulator", "0") in ["1", "True", "true"]
 
@@ -210,7 +210,7 @@ def apply_storage_options_azure_ext(
     storage_options: Mapping[str, Any],
     *,
     type="azure",
-    account_name_path: Optional[str] = None,
+    account_name_path: str | None = None,
 ):
     if type in ["az", "abfs", "abfss"]:
         type = "azure"
@@ -324,18 +324,18 @@ def _to_dict(pv):
 
 def create_view_for_delta(
     con: "duckdb.DuckDBPyConnection",
-    delta_table: "Union[Path , str, MetaState]",
+    delta_table: "Path | str | MetaState",
     view_name: str,
     overwrite=True,
     *,
-    conditions: Optional[Union[FilterType, FilterTypeOld]] = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
+    conditions: FilterType | FilterTypeOld | None = None,
+    storage_options: Mapping[str, Any] | None = None,
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
     use_fsspec: bool = False,
     use_delta_ext=False,
-    select: "Optional[list[str]]" = None,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
+    select: "list[str] | None" = None,
+    version: "int | None" = None,
+    limit: int | None = None,
 ):
     sql = get_sql_for_delta(
         delta_table,
@@ -357,22 +357,22 @@ def create_view_for_delta(
 
 
 def get_sql_for_delta_expr(
-    table_or_path: "Union[Path , str, MetaState]",
-    conditions: Optional[Union[FilterType, FilterTypeOld, Sequence[ex.Expression]]] = None,
-    select: Union[Sequence[Union[str, ex.Expression]], None] = None,
+    table_or_path: "Path | str | MetaState",
+    conditions: FilterType | FilterTypeOld | Sequence[ex.Expr] | None = None,
+    select: Sequence[str | ex.Expr] | None = None,
     distinct=False,
-    cte_wrap_name: Union[str, None] = None,
-    action_filter: Union[Callable[[dict], bool], None] = None,
+    cte_wrap_name: str | None = None,
+    action_filter: Callable[[dict], bool] | None = None,
     sql_prefix="delta",
-    delta_table_cte_name: Union[str, None] = None,
-    duck_con: "Union[duckdb.DuckDBPyConnection, None]" = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
+    delta_table_cte_name: str | None = None,
+    duck_con: "duckdb.DuckDBPyConnection | None" = None,
+    storage_options: Mapping[str, Any] | None = None,
     *,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
     use_fsspec=False,
     use_delta_ext=False,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
+    version: "int | None" = None,
+    limit: int | None = None,
 ) -> ex.Select:
     if isinstance(table_or_path, MetaState):
         meta_state = table_or_path
@@ -440,7 +440,7 @@ def get_sql_for_delta_expr(
                 with duck_con.cursor() as cur:
                     cur.execute(f"select name from parquet_schema('{fullpath}')")
                     cols: list[str] = [c[0] for c in cur.fetchall()]
-                cols_sql: list[ex.Expression] = []
+                cols_sql: list[ex.Expr] = []
                 for field in delta_fields:
                     field_name = field["name"]
                     phys_name = field.get("metadata", {}).get("delta.columnMapping.physicalName", field_name)
@@ -534,21 +534,21 @@ def get_sql_for_delta_expr(
 
 
 def get_sql_for_delta(
-    dt: "Union[Path, str, MetaState]",
-    conditions: "Optional[Union[FilterType, FilterTypeOld]]" = None,
-    select: Union[list[str], None] = None,
+    dt: "Path | str | MetaState",
+    conditions: "FilterType | FilterTypeOld | None" = None,
+    select: list[str] | None = None,
     distinct=False,
-    action_filter: Union[Callable[[dict], bool], None] = None,
-    cte_wrap_name: Union[str, None] = None,
+    action_filter: Callable[[dict], bool] | None = None,
+    cte_wrap_name: str | None = None,
     sql_prefix="delta",
-    duck_con: "Union[duckdb.DuckDBPyConnection, None]" = None,
-    storage_options: Optional[Mapping[str, Any]] = None,
+    duck_con: "duckdb.DuckDBPyConnection | None" = None,
+    storage_options: Mapping[str, Any] | None = None,
     *,
-    get_credential: "Optional[Callable[[str], Optional[TokenCredential]]]" = None,
+    get_credential: "Callable[[str], TokenCredential | None] | None" = None,
     use_fsspec: bool = False,
     use_delta_ext=False,
-    version: "Optional[int]" = None,
-    limit: Optional[int] = None,
+    version: "int | None" = None,
+    limit: int | None = None,
 ) -> str:
     expr = get_sql_for_delta_expr(
         table_or_path=dt,

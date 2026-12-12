@@ -2,7 +2,7 @@ import json
 import logging
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
-from typing import TYPE_CHECKING, Any, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from deltalake2db.delta_meta_retrieval import PrimitiveType
@@ -79,7 +79,7 @@ def _to_dict(pv):
 Operator = Literal["<", "=", ">", ">=", "<=", "<>", "in", "not in"]
 
 
-def _can_value_filter(value, num_records, null_count, min_vl, max_vl) -> Optional[Literal[True]]:
+def _can_value_filter(value, num_records, null_count, min_vl, max_vl) -> Literal[True] | None:
     if value is not None and (num_records is not None and num_records == null_count):
         return True
     if null_count == 0 and value is None:
@@ -97,7 +97,7 @@ FilterTypeOld = Mapping[str, Any]
 FilterType = Sequence[tuple[str, Operator, Any]]
 
 
-def to_new_filter_type(conditions: Union[FilterTypeOld, FilterType]) -> FilterType:
+def to_new_filter_type(conditions: FilterTypeOld | FilterType) -> FilterType:
     if isinstance(conditions, Sequence):
         return conditions
     return [(k, "=", v) for k, v in conditions.items()]

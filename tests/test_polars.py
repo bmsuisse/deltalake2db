@@ -1,5 +1,4 @@
 from collections import OrderedDict
-from typing import Union
 
 import polars as pl
 import pytest
@@ -54,7 +53,7 @@ def test_col_mapping(use_pyarrow):
     print(as_py_rows)
 
 
-def _collect(df: Union[pl.DataFrame, pl.LazyFrame]):
+def _collect(df: pl.DataFrame | pl.LazyFrame):
     return df.collect() if not isinstance(df, pl.DataFrame) else df
 
 
